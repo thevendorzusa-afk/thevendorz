@@ -23,8 +23,8 @@
           link('index.html#how', 'How it works', '') + link('contact.html', 'Custom quote', 'contact') +
         '</nav>' +
         '<div class="header-actions">' +
-          '<button class="cart-btn" type="button" data-open-cart aria-label="Open your order">' + ICON_BAG +
-            '<span class="label">Your order</span><span class="cart-count" id="cart-count">0</span></button>' +
+          (VZ.ORDERING ? '' : '<!--') + '<button class="cart-btn" type="button" data-open-cart aria-label="Open your order">' + ICON_BAG +
+            '<span class="label">Your order</span><span class="cart-count" id="cart-count">0</span></button>' + (VZ.ORDERING ? '' : '-->') +
           '<button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>' +
         '</div>' +
       '</div></header>';
@@ -61,7 +61,7 @@
       '<footer id="cart-foot"></footer>' +
     '</aside>' +
     '<div class="toast" id="toast" role="status" aria-live="polite"></div>' +
-    (VZ.DEMO ? '<div class="demo-flag" title="No database connected yet: sample products, no real payments">Preview mode</div>' : '');
+    (VZ.DEMO && VZ.ORDERING ? '<div class="demo-flag" title="No database connected yet: sample products, no real payments">Preview mode</div>' : '');
   document.body.appendChild(drawerWrap);
 
   var drawer = document.getElementById('cart-drawer');
@@ -173,6 +173,7 @@
     catalog = cat; VZ.cart.prune(cat); updateCount();
     var t = document.getElementById('ticker');
     var msgs = String(cat.settings.announcement || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!VZ.ORDERING) msgs = msgs.map(function (m) { return m.replace(/now taking orders/i, 'coming soon to order online'); });
     if (t && msgs.length) {
       var set = msgs.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
       while (set.length < 600) set += set; // long enough to fill wide screens

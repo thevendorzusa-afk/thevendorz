@@ -2,6 +2,7 @@
 (function () {
   var cfg = window.VZ_CONFIG || {};
   var DEMO = !cfg.SUPABASE_URL;
+  var ORDERING = cfg.ORDERING_OPEN !== false;
   var SUPABASE_ESM = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
   // ── storage that never throws ──
@@ -192,6 +193,7 @@
 
   // ── checkout ──
   function checkout(payload) {
+    if (!ORDERING) return Promise.reject(new Error('Online ordering is coming soon. Please call or WhatsApp (646) 770-1541.'));
     // Safety: never fake a successful payment on the real website.
     if (DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname)) {
       return Promise.reject(new Error('Online payment is not switched on yet. Please call or WhatsApp (646) 770-1541 to place your order.'));
@@ -218,7 +220,7 @@
   }
 
   window.VZ = {
-    DEMO: DEMO, cfg: cfg, client: client, getCatalog: getCatalog, cart: cart, checkout: checkout, uploadArtwork: uploadArtwork,
+    DEMO: DEMO, ORDERING: ORDERING, cfg: cfg, client: client, getCatalog: getCatalog, cart: cart, checkout: checkout, uploadArtwork: uploadArtwork,
     money: money, priceLine: priceLine, fromPrice: fromPrice, plural: plural, designText: designText,
     deliveryCents: deliveryCents, isLocalZip: isLocalZip, fmtDate: fmtDate, esc: esc, store: store
   };

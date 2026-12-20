@@ -27,6 +27,8 @@
           '<div class="field-err" data-err hidden></div>';
       }
     }
+    if (season.orderable && !VZ.ORDERING) buy = '<button class="btn block soon-btn" type="button" disabled>Coming soon</button>' +
+      '<p class="small muted" style="text-align:center">Want it now? <a href="https://wa.me/16467701541" target="_blank" rel="noopener"><b>WhatsApp us</b></a> or call (646) 770-1541</p>';
     if (!buy) buy = '<a class="btn white block" href="contact.html?interest=' + encodeURIComponent(season.name) + '">' +
       (season.closed ? 'Orders closed — contact us' : 'Opens soon — get notified') + '</a>';
     return '<article class="product c-' + esc(season.color) + ' reveal">' +

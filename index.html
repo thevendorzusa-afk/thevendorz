@@ -127,7 +127,7 @@
           <h2 class="disp" id="cta-title">Ready when you are.</h2>
           <p>Order in a few minutes. Questions? Call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.</p>
         </div>
-        <a class="btn" href="shop.html">Start your order</a>
+        <a class="btn" href="shop.html" id="cta-btn">Start your order</a>
       </div>
     </div>
   </section>
@@ -149,7 +149,7 @@
       var hero = document.getElementById('hero');
       hero.className = 'hero c-' + f.color;
       document.querySelector('#hero-chip span:last-child').textContent =
-        f.orderable ? 'Now taking ' + f.name + ' orders' : (f.closed ? f.name + ' orders closed' : f.name + ' — coming soon');
+        f.orderable ? (VZ.ORDERING ? 'Now taking ' + f.name + ' orders' : f.name + ' — online ordering coming soon') : (f.closed ? f.name + ' orders closed' : f.name + ' — coming soon');
       // Highlight the word "whole" if present, otherwise the last word
       var t = esc(f.tagline || f.name);
       t = /\bwhole\b/.test(t) ? t.replace(/\bwhole\b/, '<em class="hl">whole</em>') : t.replace(/(\S+)(\s*)$/, '<em class="hl">$1</em>$2');
@@ -159,7 +159,7 @@
       if (f.description) document.getElementById('hero-lede').textContent = f.description;
       var cta = document.getElementById('hero-cta');
       cta.href = 'shop.html?season=' + encodeURIComponent(f.slug);
-      cta.firstChild.textContent = (f.orderable ? 'Shop ' + f.name + ' ' : 'See ' + f.name + ' ');
+      cta.firstChild.textContent = (f.orderable && VZ.ORDERING ? 'Shop ' + f.name + ' ' : 'See ' + f.name + ' ');
       var proof = f.products.some(function (p) { return p.requires_proof; });
       var meta = [];
       if (f.order_deadline && f.orderable) meta.push('<span class="pill">Order by ' + VZ.fmtDate(f.order_deadline, { month: 'long', day: 'numeric' }) + '</span>');
@@ -170,7 +170,7 @@
       document.getElementById('hero-meta').innerHTML = meta.join('');
 
       document.getElementById('feat-eyebrow').textContent = f.name;
-      document.getElementById('feat-title').textContent = f.orderable ? f.name + ', ready to order.' : f.name + ' is coming.';
+      document.getElementById('feat-title').textContent = f.orderable && VZ.ORDERING ? f.name + ', ready to order.' : f.name + ' is coming soon.';
       document.getElementById('feat-desc').textContent = f.orderable
         ? (proof ? 'Choose a product, add your text, logo or one of our designs, and check out. We send a proof before printing.'
                  : 'Pick a package, set your quantity, and check out. Mix packages in one order.')
@@ -182,15 +182,19 @@
 
     var cards = cat.seasons.map(function (s, i) {
       var from = s.products.length ? Math.min.apply(null, s.products.map(function (p) { return VZ.fromPrice(p).cents; })) : null;
-      var status = s.orderable ? '<span class="pill status-open">Open now</span>'
+      var status = s.orderable && VZ.ORDERING ? '<span class="pill status-open">Open now</span>'
         : '<span class="pill status-soon">' + (s.closed ? 'Closed' : 'Coming soon') + '</span>';
       return '<a class="season-card c-' + esc(s.color) + (s.orderable ? '' : ' soon') + ' reveal" style="--d:' + (i * .07) + 's" href="shop.html?season=' + encodeURIComponent(s.slug) + '">' +
         '<i class="ring"></i><span class="status">' + status + '</span>' +
         '<h3>' + esc(s.name) + '</h3><p>' + esc(s.tagline) + '</p>' +
         '<div class="foot"><span>' + s.products.length + ' option' + (s.products.length === 1 ? '' : 's') + (from !== null ? ' · from ' + VZ.money(from) : '') + '</span>' +
-        '<span>' + (s.orderable ? 'Shop →' : 'Preview →') + '</span></div></a>';
+        '<span>' + (s.orderable && VZ.ORDERING ? 'Shop →' : 'Preview →') + '</span></div></a>';
     });
     document.getElementById('season-cards').innerHTML = cards.join('');
+    if (!VZ.ORDERING) {
+      document.getElementById('cta-title').textContent = 'Online ordering is coming soon.';
+      document.getElementById('cta-btn').textContent = 'See what\'s coming';
+    }
     VZ.reveal();
   }).catch(function (e) {
     console.error(e);

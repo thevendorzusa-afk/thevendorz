@@ -345,3 +345,4 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .hero h1.long{font-size:clamp(2.3rem,4.6vw,4rem);}
 .price-row{flex-wrap:wrap;row-gap:4px;}
 .price small{white-space:nowrap;}
+.soon-btn[disabled]{opacity:1;background:var(--cream);color:var(--muted);border-style:dashed;box-shadow:none;cursor:default;}
