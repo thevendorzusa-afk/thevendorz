@@ -187,7 +187,7 @@
       return '<a class="season-card c-' + esc(s.color) + (s.orderable ? '' : ' soon') + ' reveal" style="--d:' + (i * .07) + 's" href="shop.html?season=' + encodeURIComponent(s.slug) + '">' +
         '<i class="ring"></i><span class="status">' + status + '</span>' +
         '<h3>' + esc(s.name) + '</h3><p>' + esc(s.tagline) + '</p>' +
-        '<div class="foot"><span>' + s.products.length + ' option' + (s.products.length === 1 ? '' : 's') + (from !== null ? ' · from ' + VZ.money(from) : '') + '</span>' +
+        '<div class="foot"><span>' + s.products.length + ' option' + (s.products.length === 1 ? '' : 's') + (from !== null && VZ.ORDERING ? ' · from ' + VZ.money(from) : '') + '</span>' +
         '<span>' + (s.orderable && VZ.ORDERING ? 'Shop →' : 'Preview →') + '</span></div></a>';
     });
     document.getElementById('season-cards').innerHTML = cards.join('');

@@ -37,7 +37,7 @@
         '<div><span class="sub">' + esc(p.subtitle || season.name) + '</span><h3>' + esc(p.name) + '</h3></div>' +
         (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
         (p.contents && p.contents.length ? '<ul class="contents">' + p.contents.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-        priceRow + buy +
+        (VZ.ORDERING ? priceRow : '') + buy +
       '</div></article>';
   };
 
