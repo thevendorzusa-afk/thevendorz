@@ -12,7 +12,7 @@
       priceRow = '<div class="price-row"><span class="price">' + (p.pricing === 'packs' ? '<small>from</small> ' : '') + money(from.cents) + ' <small>' + esc(from.label) + '</small></span>' +
         (p.requires_proof ? '<span class="min">Proof before printing</span>' : '') + '</div>';
       buy = season.orderable
-        ? '<button class="btn pink block" type="button" data-customize="' + esc(p.id) + '">Customize &amp; order ' + VZ.ICON_ARROW + '</button>'
+        ? '<button class="btn pink block" type="button" data-customize="' + esc(p.id) + '">Choose options</button>'
         : null;
     } else {
       priceRow = '<div class="price-row"><span class="price">' + money(p.price_cents) + ' <small>/ ' + esc(p.unit) + '</small></span><span class="min">Min ' + p.min_qty + '</span></div>';
@@ -27,10 +27,10 @@
           '<div class="field-err" data-err hidden></div>';
       }
     }
-    if (season.orderable && !VZ.ORDERING) buy = '<button class="btn block soon-btn" type="button" disabled>Coming soon</button>' +
-      '<p class="small muted" style="text-align:center">Want it now? <a href="https://wa.me/16467701541" target="_blank" rel="noopener"><b>WhatsApp us</b></a> or call (646) 770-1541</p>';
+    if (season.orderable && !VZ.ORDERING) buy = '<button class="btn block soon-btn" type="button" disabled>Online ordering coming soon</button>' +
+      '<p class="small muted" style="text-align:center">To order now, <a href="https://wa.me/16467701541" target="_blank" rel="noopener"><b>WhatsApp</b></a> or call (646) 770-1541</p>';
     if (!buy) buy = '<a class="btn white block" href="contact.html?interest=' + encodeURIComponent(season.name) + '">' +
-      (season.closed ? 'Orders closed — contact us' : 'Opens soon — get notified') + '</a>';
+      (season.closed ? 'Closed for this year. Contact us' : 'Back next season. Ask to be notified') + '</a>';
     return '<article class="product c-' + esc(season.color) + ' reveal">' +
       '<div class="media">' + media + (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') + '</div>' +
       '<div class="body">' +
@@ -169,7 +169,7 @@
     var map = { white: '#fff', gold: '#E8C25A', silver: '#C9CCD3', 'royal blue': '#2B4BD6', navy: '#1D2B5C', red: '#E8402A', pink: '#FF5FA2', purple: '#7A4BD6', black: '#1E1712' };
     var bg = map[color] || 'var(--accent,var(--sun))';
     var dark = ['royal blue', 'navy', 'red', 'purple', 'black'].indexOf(color) >= 0;
-    return '<div class="cz-preview" aria-hidden="true"><span class="small muted">Preview (rough — your proof will be exact)</span>' +
+    return '<div class="cz-preview" aria-hidden="true"><span class="small muted">Rough preview. Your proof will show the real layout.</span>' +
       '<div class="' + (ribbon ? 'pv-ribbon' : 'pv-sticker' + (/rect/i.test(state.choices.size || '') ? ' rect' : '')) + '" style="background:' + bg + ';color:' + (dark ? '#fff' : 'var(--ink)') + '">' +
       '<span id="cz-pv">' + esc(d.text || 'Your text here') + '</span></div></div>';
   }

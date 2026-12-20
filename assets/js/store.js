@@ -130,7 +130,7 @@
     if (!d) return '';
     if (d.mode === 'text') return 'Text: “' + d.text + '”';
     if (d.mode === 'upload') return 'Your logo' + (d.file_name ? ' (' + d.file_name + ')' : '') + (d.text ? ' + “' + d.text + '”' : '');
-    if (d.mode === 'template') return 'Design: ' + d.template + (d.text ? ' — “' + d.text + '”' : '');
+    if (d.mode === 'template') return 'Design: ' + d.template + (d.text ? ' with “' + d.text + '”' : '');
     return '';
   }
 

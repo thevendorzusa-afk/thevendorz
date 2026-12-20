@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Vendorz | Custom Purim Stickers & Ribbons, Goodie Bags for Shuls and Simchas</title>
-<meta name="claude:search" content="Storefront website for a Brooklyn business selling custom Purim stickers, printed ribbons and goodie bags. Shoppers pick a season, customize products with text, a logo or a template, and check out. Bold candy-colored kraft-paper style with an admin page for orders.">
-<meta name="description" content="Custom Purim stickers and ribbons, and goodie bags for shuls, schools and events. Order online from The Vendorz. Delivered in Brooklyn or shipped anywhere in the US.">
+<title>The Vendorz | Custom Purim stickers and ribbons, goodie bags in Brooklyn</title>
+<meta name="claude:search" content="Website for The Vendorz, a small Brooklyn business selling custom Purim stickers, printed ribbon and goodie bags for shuls and events. Plain kraft-paper look with real photos, a shop and an admin page for orders.">
+<meta name="description" content="Custom Purim stickers and printed ribbon with your name or logo, and goodie bags for shuls and events. Brooklyn delivery, shipping elsewhere in the US. Call or WhatsApp (646) 770-1541.">
 <meta name="theme-color" content="#E9DDBB">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23E8402A'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,117 +17,76 @@
 <div id="site-header"></div>
 
 <main>
-  <!-- HERO: filled from the featured season -->
-  <section class="hero" id="hero">
-    <i class="blob b1"></i><i class="blob b2"></i>
+  <section class="home-hero">
     <div class="wrap">
-      <div>
-        <span class="chip" id="hero-chip"><span class="dot"></span><span>Now taking orders</span></span>
-        <h1 class="disp" id="hero-title">Made for your <em class="hl">whole</em> shul.</h1>
-        <p class="lede" id="hero-lede">Custom stickers, ribbons and goodie bags, made for you and delivered to your door. Order online in a few minutes.</p>
+      <div class="home-hero-text">
+        <p class="kicker" id="hero-kicker">Purim 2027</p>
+        <h1 id="hero-title">Custom stickers and ribbon for your mishloach manot</h1>
+        <p class="lede" id="hero-lede">Send us your family name or your shul's logo and we'll print it on stickers or ribbon. You get a proof to approve before we print anything.</p>
         <div class="ctas">
-          <a class="btn pink" id="hero-cta" href="shop.html">Shop now <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn white" href="contact.html">Need a custom quote?</a>
+          <a class="btn" id="hero-cta" href="shop.html?season=purim">See sticker and ribbon options</a>
+          <a class="link" href="https://wa.me/16467701541">Or WhatsApp us</a>
         </div>
-        <div class="deadline" id="hero-meta"></div>
       </div>
-      <div class="collage" aria-hidden="true">
-        <div class="polaroid p1"><img src="assets/img/photo-9380.jpg" alt=""></div>
-        <div class="polaroid p2"><img src="assets/img/photo-5750.jpg" alt=""></div>
-        <span class="sticker s1">Made to order</span>
-        <span class="sticker s2">Brooklyn</span>
-      </div>
+      <figure class="home-hero-photo">
+        <img src="assets/img/photo-9380.jpg" alt="Clear treat bags with round printed stickers, lined up on a table" fetchpriority="high">
+      </figure>
     </div>
   </section>
 
-  <section class="stats" aria-label="At a glance">
-    <div class="wrap">
-      <div class="stat"><b>Custom</b>your text, logo or our designs</div>
-      <div class="stat"><b>Free</b>local delivery on 100+ bags</div>
-      <div class="stat"><b>Shipping</b>anywhere in the US</div>
-      <div class="stat" id="stat-pay"><b>Pay online</b>secure card checkout</div>
-    </div>
-  </section>
-
-  <!-- FEATURED PRODUCTS -->
   <section class="sec" id="featured">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow reveal" id="feat-eyebrow">This season</span>
-        <h2 class="disp reveal" id="feat-title">Ready to order.</h2>
-        <p class="reveal" id="feat-desc">Choose a package, set your quantity and check out. We'll take it from there.</p>
-      </div>
-      <div class="products" id="feat-products"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <h2 class="h2" id="feat-title">Purim</h2>
+      <p class="sec-intro" id="feat-desc"></p>
+      <div class="products" id="feat-products"><div class="skeleton"></div><div class="skeleton"></div></div>
     </div>
   </section>
 
-  <!-- SEASONS -->
-  <section class="sec" id="seasons" style="padding-top:20px">
+  <section class="sec" id="seasons">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow reveal">All year long</span>
-        <h2 class="disp reveal">Shop by season.</h2>
-        <p class="reveal">Every holiday and every simcha. Here's what's open now and what's coming up.</p>
-      </div>
-      <div class="seasons" id="season-cards"></div>
+      <h2 class="h2">Other things we do</h2>
+      <div class="season-rows" id="season-rows"></div>
     </div>
   </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="sec" id="how" style="padding-top:20px">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow reveal">How it works</span>
-        <h2 class="disp reveal">Order online. We do the rest.</h2>
-      </div>
-      <div class="steps">
-        <div class="step c-sun reveal"><span class="n">1</span><h3>Pick &amp; personalize</h3><p>Choose stickers, ribbons or goodie bags. Add your text or logo, or pick one of our designs.</p></div>
-        <div class="step c-pink reveal" style="--d:.08s"><span class="n">2</span><h3>Pay &amp; approve</h3><p>Check out with any card. For custom items we send you a proof to approve before we print.</p></div>
-        <div class="step c-mint reveal" style="--d:.16s"><span class="n">3</span><h3>We make &amp; deliver</h3><p>We print, pack and drop it at your door in Brooklyn, or ship it anywhere else in the US.</p></div>
-      </div>
-    </div>
+  <section class="sec" id="how">
+    <div class="wrap"><div class="narrow">
+      <h2 class="h2">How ordering works</h2>
+      <ol class="how-list">
+        <li>Pick what you need and how many. Stickers and ribbon come in packs; goodie bags have a 50-bag minimum.</li>
+        <li>For stickers and ribbon, type your text, send your logo, or choose one of our designs.</li>
+        <li>We email or WhatsApp you a proof. Nothing gets printed until you say it's right.</li>
+        <li>We deliver in Brooklyn. Anywhere else in the US, we ship.</li>
+      </ol>
+    </div></div>
   </section>
 
-  <!-- GALLERY -->
-  <section class="sec" style="padding-top:20px">
+  <section class="sec" id="photos">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow reveal">Packing day</span>
-        <h2 class="disp reveal">Every bag, packed by hand.</h2>
-      </div>
-      <div class="gallery reveal">
-        <figure class="tall"><img src="assets/img/photo-9043.jpg" alt="A goodie bag laid out with chips, candy and treats" loading="lazy"></figure>
-        <figure><img src="assets/img/photo-1330.jpg" alt="Custom logo drawstring bags lined up on tables" loading="lazy"></figure>
-        <figure><img src="assets/img/photo-9044.jpg" alt="Boxes of candy ready for packing" loading="lazy"></figure>
-        <figure class="tall"><img src="assets/img/photo-9048.jpg" alt="Sorted candy in bowls during packing" loading="lazy"></figure>
-        <figure><img src="assets/img/photo-9041.jpg" alt="Packed drawstring bags in boxes" loading="lazy"></figure>
-        <figure><img src="assets/img/photo-9035.jpg" alt="Snacks and candy that go into a bag" loading="lazy"></figure>
+      <h2 class="h2">From past orders</h2>
+      <div class="photo-grid">
+        <img src="assets/img/photo-1330.jpg" alt="Blue drawstring bags with a shul's logo printed on them, set out on tables" loading="lazy">
+        <img src="assets/img/photo-9043.jpg" alt="A Simchat Torah goodie bag with chips, candy and a drink" loading="lazy">
+        <img src="assets/img/photo-5750.jpg" alt="A box of packed drawstring bags in different colors" loading="lazy">
+        <img src="assets/img/photo-9048.jpg" alt="Candy sorted into bowls before packing" loading="lazy">
       </div>
     </div>
   </section>
 
-  <!-- ABOUT + CTA -->
-  <section class="sec" id="about" style="padding-top:20px">
-    <div class="wrap">
-      <div class="split" style="margin-bottom:64px">
-        <div class="reveal">
-          <span class="eyebrow">About us</span>
-          <h2 class="disp" style="font-size:clamp(2rem,4.2vw,3.1rem);margin-bottom:16px">One less thing for your committee.</h2>
-          <p class="muted" style="font-weight:500;font-size:1.08rem;margin-bottom:12px">Shuls, schools and families have enough to plan without assembling hundreds of bags by hand. That's where The Vendorz come in.</p>
-          <p class="muted" style="font-weight:500;font-size:1.08rem">We make, pack and deliver everything ourselves, from Simchat Torah peckalach to custom Purim stickers and ribbons to goodie bags for your next simcha.</p>
-        </div>
-        <div class="card reveal" style="--d:.1s">
-          <h3 class="disp" style="font-size:1.5rem;margin-bottom:12px">Need something different?</h3>
-          <p class="muted" style="margin-bottom:18px">A design we don't list, very large quantities, special dietary needs, or a date that's coming up fast. Tell us and we'll put together a quote.</p>
-          <a class="btn mint" href="contact.html">Ask for a custom quote</a>
-        </div>
+  <section class="sec" id="about">
+    <div class="wrap about">
+      <div>
+        <h2 class="h2">About us</h2>
+        <p>We're The Vendorz, a small business in Brooklyn. We started out packing Simchat Torah bags for shuls, so the committee didn't have to stay up the night before stuffing hundreds of them.</p>
+        <p>This Purim we're adding custom stickers and ribbon. If you want something that isn't on the site, ask. We do custom orders.</p>
       </div>
-      <div class="cta-band reveal">
-        <div>
-          <h2 class="disp" id="cta-title">Ready when you are.</h2>
-          <p id="cta-p">Order in a few minutes. Questions? Call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.</p>
-        </div>
-        <a class="btn" href="shop.html" id="cta-btn">Start your order</a>
+      <div class="contact-card">
+        <h3>Get in touch</h3>
+        <p><a href="tel:+16467701541">(646) 770-1541</a> <span class="muted">call or text</span></p>
+        <p><a href="https://wa.me/16467701541">WhatsApp</a></p>
+        <p><a href="mailto:thevendorzusa@gmail.com">thevendorzusa@gmail.com</a></p>
+        <p><a href="https://instagram.com/thevendorz">@thevendorz</a> on Instagram</p>
+        <a class="btn white small" href="contact.html">Ask for a custom quote</a>
       </div>
     </div>
   </section>
@@ -146,63 +105,31 @@
   VZ.getCatalog().then(function (cat) {
     var f = cat.featured;
     if (f) {
-      var hero = document.getElementById('hero');
-      hero.className = 'hero c-' + f.color;
-      document.querySelector('#hero-chip span:last-child').textContent =
-        f.orderable ? (VZ.ORDERING ? 'Now taking ' + f.name + ' orders' : f.name + ' — online ordering coming soon') : (f.closed ? f.name + ' orders closed' : f.name + ' — coming soon');
-      // Highlight the word "whole" if present, otherwise the last word
-      var t = esc(f.tagline || f.name);
-      t = /\bwhole\b/.test(t) ? t.replace(/\bwhole\b/, '<em class="hl">whole</em>') : t.replace(/(\S+)(\s*)$/, '<em class="hl">$1</em>$2');
-      var ht = document.getElementById('hero-title');
-      ht.innerHTML = t;
-      ht.classList.toggle('long', (f.tagline || '').length > 34);
-      if (f.description) document.getElementById('hero-lede').textContent = f.description;
-      var cta = document.getElementById('hero-cta');
-      cta.href = 'shop.html?season=' + encodeURIComponent(f.slug);
-      cta.firstChild.textContent = (f.orderable && VZ.ORDERING ? 'Shop ' + f.name + ' ' : 'See ' + f.name + ' ');
-      var proof = f.products.some(function (p) { return p.requires_proof; });
-      var meta = [];
-      if (f.order_deadline && f.orderable) meta.push('<span class="pill">Order by ' + VZ.fmtDate(f.order_deadline, { month: 'long', day: 'numeric' }) + '</span>');
-      if (proof) meta.push('<span class="pill">Proof before printing</span>');
-      var pics = f.products.filter(function (p) { return p.image_url; }).map(function (p) { return p.image_url; });
-      var polys = document.querySelectorAll('.collage .polaroid img');
-      pics.slice(0, 2).forEach(function (u, i) { polys[i].src = u; });
-      document.getElementById('hero-meta').innerHTML = meta.join('');
-
-      document.getElementById('feat-eyebrow').textContent = f.name;
-      document.getElementById('feat-title').textContent = f.orderable && VZ.ORDERING ? f.name + ', ready to order.' : f.name + ' is coming soon.';
-      document.getElementById('feat-desc').textContent = f.orderable
-        ? (proof ? 'Choose a product, add your text, logo or one of our designs, and check out. We send a proof before printing.'
-                 : 'Pick a package, set your quantity, and check out. Mix packages in one order.')
-        : 'Here is what we offered last time. Contact us to be first in line when orders open.';
-      var fp = document.getElementById('feat-products');
-      fp.innerHTML = f.products.length ? f.products.map(function (p) { return VZ.productCard(p, f); }).join('')
+      document.getElementById('feat-title').textContent = f.name;
+      var bits = [];
+      if (f.order_deadline && f.orderable) bits.push('Last day to order is ' + VZ.fmtDate(f.order_deadline, { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
+      if (!VZ.ORDERING) bits.push('Online ordering isn\'t open yet. Until it is, call or WhatsApp (646) 770-1541 and we\'ll take your order over the phone.');
+      document.getElementById('feat-desc').textContent = bits.join(' ');
+      document.getElementById('feat-products').innerHTML = f.products.length
+        ? f.products.map(function (p) { return VZ.productCard(p, f); }).join('')
         : '<p class="muted">Products coming soon.</p>';
+      if (f.slug !== 'purim') {
+        document.getElementById('hero-kicker').textContent = f.name;
+        document.getElementById('hero-title').textContent = f.tagline || f.name;
+        if (f.description) document.getElementById('hero-lede').textContent = f.description;
+        var cta = document.getElementById('hero-cta');
+        cta.href = 'shop.html?season=' + encodeURIComponent(f.slug); cta.textContent = 'See ' + f.name;
+      }
     }
-
-    var cards = cat.seasons.map(function (s, i) {
-      var from = s.products.length ? Math.min.apply(null, s.products.map(function (p) { return VZ.fromPrice(p).cents; })) : null;
-      var status = s.orderable && VZ.ORDERING ? '<span class="pill status-open">Open now</span>'
-        : '<span class="pill status-soon">' + (s.closed ? 'Closed' : 'Coming soon') + '</span>';
-      return '<a class="season-card c-' + esc(s.color) + (s.orderable ? '' : ' soon') + ' reveal" style="--d:' + (i * .07) + 's" href="shop.html?season=' + encodeURIComponent(s.slug) + '">' +
-        '<i class="ring"></i><span class="status">' + status + '</span>' +
-        '<h3>' + esc(s.name) + '</h3><p>' + esc(s.tagline) + '</p>' +
-        '<div class="foot"><span>' + s.products.length + ' option' + (s.products.length === 1 ? '' : 's') + (from !== null && VZ.ORDERING ? ' · from ' + VZ.money(from) : '') + '</span>' +
-        '<span>' + (s.orderable && VZ.ORDERING ? 'Shop →' : 'Preview →') + '</span></div></a>';
-    });
-    document.getElementById('season-cards').innerHTML = cards.join('');
-    if (!VZ.ORDERING) {
-      document.getElementById('cta-title').textContent = 'Online ordering is coming soon.';
-      document.getElementById('cta-p').innerHTML = 'To order now, call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.';
-      document.getElementById('stat-pay').innerHTML = '<b>Order now</b>by phone or WhatsApp';
-      document.getElementById('feat-desc').textContent = 'Online ordering opens soon. To order now, call or WhatsApp us at (646) 770-1541.';
-      document.getElementById('feat-title').textContent = f.name + ': ' + (f.tagline || '').replace(/\.$/, '').toLowerCase() + '.';
-      document.getElementById('cta-btn').textContent = 'See what\'s coming';
-    }
-    VZ.reveal();
+    document.getElementById('season-rows').innerHTML = cat.seasons.filter(function (s) { return s !== f; }).map(function (s) {
+      var status = s.orderable ? (VZ.ORDERING ? 'Taking orders' : 'Order by phone') : (s.closed ? 'Closed for this year' : 'Back next season');
+      return '<a class="season-row" href="shop.html?season=' + encodeURIComponent(s.slug) + '">' +
+        '<div><h3>' + esc(s.name) + '</h3><p>' + esc(s.description || s.tagline) + '</p></div>' +
+        '<span class="season-status">' + status + '</span></a>';
+    }).join('');
   }).catch(function (e) {
     console.error(e);
-    document.getElementById('feat-products').innerHTML = '<div class="notice err">We couldn\'t load products right now. Please refresh, or call us at (646) 770-1541.</div>';
+    document.getElementById('feat-products').innerHTML = '<p class="notice err">Couldn\'t load products. Please refresh, or call (646) 770-1541.</p>';
   });
 })();
 </script>

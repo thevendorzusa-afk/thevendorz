@@ -15,12 +15,12 @@
   var head = document.getElementById('site-header');
   if (head) {
     head.outerHTML =
-      '<div class="ticker" aria-label="Highlights"><div class="track" id="ticker"></div></div>' +
+      '<div class="ticker" role="note"><div class="track" id="ticker"></div></div>' +
       '<header class="site-header"><div class="bar">' +
         '<a href="index.html" class="brand" aria-label="The Vendorz home"><i>V</i>The Vendorz</a>' +
         '<nav class="site-nav" id="site-nav">' +
-          link('shop.html', 'Shop', 'shop') + link('index.html#seasons', 'Seasons', '') +
-          link('index.html#how', 'How it works', '') + link('contact.html', 'Custom quote', 'contact') +
+          link('shop.html', 'Shop', 'shop') + link('index.html#seasons', 'Other seasons', '') +
+          link('index.html#how', 'How it works', '') + link('contact.html', 'Contact', 'contact') +
         '</nav>' +
         '<div class="header-actions">' +
           (VZ.ORDERING ? '' : '<!--') + '<button class="cart-btn" type="button" data-open-cart aria-label="Open your order">' + ICON_BAG +
@@ -37,10 +37,10 @@
       '<footer class="site-footer"><div class="wrap">' +
         '<div class="cols">' +
           '<div><a href="index.html" class="brand"><i>V</i>The Vendorz</a>' +
-            '<p>Custom stickers, ribbons and goodie bags for shuls, schools and simchas. Made in Brooklyn, delivered locally or shipped.</p></div>' +
+            '<p>Goodie bags for shuls and events, and custom Purim stickers and ribbon. Based in Brooklyn.</p></div>' +
           '<div><h4>Shop</h4><ul>' +
             '<li><a href="shop.html">All products</a></li><li><a href="index.html#seasons">Seasons</a></li>' +
-            '<li><a href="contact.html">Custom quote</a></li></ul></div>' +
+            '<li><a href="contact.html">Contact</a></li></ul></div>' +
           '<div><h4>Contact</h4><ul>' +
             '<li><a href="tel:' + esc(cfg.PHONE_LINK) + '">' + esc(cfg.PHONE) + '</a></li>' +
             '<li><a href="https://wa.me/' + esc(String(cfg.PHONE_LINK).replace('+', '')) + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
@@ -173,12 +173,9 @@
     catalog = cat; VZ.cart.prune(cat); updateCount();
     var t = document.getElementById('ticker');
     var msgs = String(cat.settings.announcement || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!VZ.ORDERING) msgs = msgs.map(function (m) { return m.replace(/now taking orders/i, 'coming soon to order online'); });
-    if (t && msgs.length) {
-      var set = msgs.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
-      while (set.length < 600) set += set; // long enough to fill wide screens
-      t.innerHTML = set + set.replace(/<span>/g, '<span aria-hidden="true">');
-    } else if (t) t.parentElement.hidden = true;
+    var line = VZ.ORDERING ? msgs[0] : 'Online ordering opens soon. To order now, call or WhatsApp (646) 770-1541.';
+    if (t && line) t.innerHTML = '<span>' + esc(line) + '</span>';
+    else if (t) t.parentElement.hidden = true;
   }).catch(function (e) { console.error(e); });
 
   // mobile menu

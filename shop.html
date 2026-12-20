@@ -18,9 +18,8 @@
 <main>
   <section class="page-head">
     <div class="wrap">
-      <span class="eyebrow">Shop</span>
-      <h1 class="disp" id="shop-h1">Build your <em class="hl pink">order.</em></h1>
-      <p class="lede" id="shop-lede">Pick a season, choose what you need, then check out. Custom pieces are proofed with you before printing. Delivered in Brooklyn or shipped.</p>
+      <h1 id="shop-h1">Shop</h1>
+      <p class="lede" id="shop-lede">Pick a season, choose what you need, and check out. We deliver in Brooklyn and ship everywhere else in the US.</p>
     </div>
   </section>
 
@@ -51,11 +50,10 @@
   var VZ = window.VZ, esc = VZ.esc, cat = null, current = null;
   var params = new URLSearchParams(location.search);
   if (!VZ.ORDERING) {
-    document.getElementById('shop-h1').innerHTML = 'What we <em class="hl pink">make.</em>';
-    document.getElementById('shop-lede').textContent = 'Online ordering is coming soon. To order now, call or WhatsApp us at (646) 770-1541.';
+    document.getElementById('shop-lede').textContent = 'Online ordering isn\'t open yet. To order now, call or WhatsApp (646) 770-1541.';
   }
   if (params.get('cancelled')) {
-    document.getElementById('notices').innerHTML = '<div class="notice warn">Checkout was cancelled — nothing was charged. Your order is still saved below.</div>';
+    document.getElementById('notices').innerHTML = '<div class="notice warn">Checkout was cancelled and nothing was charged. Your order is still saved below.</div>';
   }
 
   function render(slug) {
@@ -67,9 +65,8 @@
         esc(x.name) + (x.orderable ? '' : ' <small>' + (x.closed ? 'closed' : 'soon') + '</small>') + '</a>';
     }).join('');
     var meta = [];
-    if (s.orderable && s.order_deadline) meta.push('<span class="pill">Order by ' + VZ.fmtDate(s.order_deadline, { month: 'long', day: 'numeric' }) + '</span>');
-    if (s.orderable && !VZ.ORDERING) meta.push('<span class="pill">Online ordering coming soon</span>');
-    if (!s.orderable) meta.push('<span class="pill">' + (s.closed ? 'Orders closed' : 'Opens soon') + '</span>');
+    if (s.orderable && s.order_deadline) meta.push('<span class="pill">Last day to order: ' + VZ.fmtDate(s.order_deadline, { month: 'long', day: 'numeric' }) + '</span>');
+    if (!s.orderable) meta.push('<span class="pill">' + (s.closed ? 'Closed for this year' : 'Back next season') + '</span>');
     document.getElementById('season-banner').innerHTML =
       '<div class="season-banner c-' + esc(s.color) + '"><div><h2>' + esc(s.name) + '</h2><p>' + esc(s.description || s.tagline) + '</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + meta.join('') + '</div></div>';

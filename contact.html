@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <style>
   .methods{display:grid;gap:14px;}
-  .method{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;padding:18px;background:var(--cream);border:2.5px solid var(--ink);border-radius:18px;text-decoration:none;transition:transform .2s var(--ease),box-shadow .2s var(--ease);}
-  a.method:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);}
+  .method{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;padding:18px;background:var(--cream);border:1.5px solid var(--ink);border-radius:10px;text-decoration:none;transition:transform .2s var(--ease),box-shadow .2s var(--ease);}
+  a.method:hover{background:var(--paper);}
   .method .ic{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:1.3rem;background:var(--sun);}
-  .method small{font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+  .method small{font-weight:600;font-size:.85rem;color:var(--muted);}
   .method h3{font-size:1.1rem;line-height:1.2;margin:2px 0 4px;word-break:break-word;}
   .method p{color:var(--muted);font-size:.93rem;}
   .status{font-weight:600;}
@@ -29,23 +29,21 @@
 <main>
   <section class="page-head">
     <div class="wrap">
-      <span class="eyebrow">Contact</span>
-      <h1 class="disp">Custom order? <em class="hl">Let's talk.</em></h1>
-      <p class="lede">For designs we don't list, very large quantities, special dietary needs, or anything not in the shop, send us the details and we'll get back to you with a quote within a day.</p>
+      <h1>Contact us</h1>
+      <p class="lede">For a custom order or anything that isn't in the shop, send us the details and we'll get back to you with a price. The fastest way to reach us is WhatsApp.</p>
     </div>
   </section>
 
   <section style="padding-bottom:90px">
     <div class="wrap split" style="align-items:start">
       <div class="methods">
-        <a class="method reveal" href="https://wa.me/16467701541" target="_blank" rel="noopener"><span class="ic" style="background:var(--mint)">💬</span><div><small>WhatsApp / Phone</small><h3>(646) 770-1541</h3><p>Fastest way to reach us. Send your headcount and date.</p></div></a>
-        <a class="method reveal" style="--d:.06s" href="mailto:thevendorzusa@gmail.com"><span class="ic" style="background:var(--pink)">✉</span><div><small>Email</small><h3>thevendorzusa@gmail.com</h3><p>Send us details about your order.</p></div></a>
-        <a class="method reveal" style="--d:.12s" href="https://instagram.com/thevendorz" target="_blank" rel="noopener"><span class="ic">★</span><div><small>Instagram</small><h3>@thevendorz</h3><p>See our latest bags and holiday specials.</p></div></a>
-        <div class="method reveal" style="--d:.18s"><span class="ic" style="background:var(--tomato);color:var(--cream)">✓</span><div><small>Ready-made packages?</small><h3>Order online</h3><p>Our standard packages can be ordered and paid for in the <a href="shop.html"><b>shop</b></a>.</p></div></div>
-      </div>
+        <a class="method reveal" href="https://wa.me/16467701541" target="_blank" rel="noopener"><div><small>WhatsApp or phone</small><h3>(646) 770-1541</h3><p>Tell us how many you need and the date.</p></div></a>
+        <a class="method reveal" style="--d:.06s" href="mailto:thevendorzusa@gmail.com"><div><small>Email</small><h3>thevendorzusa@gmail.com</h3></div></a>
+        <a class="method reveal" style="--d:.12s" href="https://instagram.com/thevendorz" target="_blank" rel="noopener"><div><small>Instagram</small><h3>@thevendorz</h3></div></a>
+              </div>
 
       <form class="form-card reveal" id="contactForm" style="--d:.08s">
-        <h2>Request a custom quote</h2>
+        <h2>Send us a message</h2>
         <div class="grid2">
           <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
           <div class="field"><label for="shul">Shul / organization <span>(optional)</span></label><input id="shul" name="shul" autocomplete="organization"></div>
@@ -57,11 +55,11 @@
         <div class="grid2">
           <div class="field"><label for="interest">What's it for?</label>
             <select id="interest" name="interest"><option>Purim stickers / ribbons</option><option>Purim</option><option>Simchat Torah</option><option>Bar / Bat Mitzvah</option><option>School event</option><option>Camp</option><option>Other</option></select></div>
-          <div class="field"><label for="headcount">How many bags?</label><input id="headcount" name="headcount" type="number" min="1" inputmode="numeric" required></div>
+          <div class="field"><label for="headcount">How many?</label><input id="headcount" name="headcount" type="number" min="1" inputmode="numeric" required></div>
         </div>
         <div class="field"><label for="delivery">Date needed <span>(optional)</span></label><input id="delivery" name="delivery" type="date"></div>
-        <div class="field"><label for="message">Tell us more <span>(optional)</span></label><textarea id="message" name="message" placeholder="Custom logo, allergies, budget per bag…"></textarea></div>
-        <button type="submit" class="btn pink">Send request</button>
+        <div class="field"><label for="message">Tell us more <span>(optional)</span></label><textarea id="message" name="message" placeholder="Anything we should know"></textarea></div>
+        <button type="submit" class="btn pink">Send</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -99,13 +97,13 @@
       time: new Date().toLocaleString()
     };
     emailjs.send('service_ljmyd45', 'template_dihhtz7', params).then(function () {
-      status.textContent = "Thanks! We got your request and will be in touch within 24 hours.";
+      status.textContent = "Thanks, we got your message. We'll get back to you soon.";
       status.className = 'status ok'; f.reset();
     }, function (err) {
       console.error(err);
       status.textContent = 'Sorry, that didn\'t send. Please try again, or call/WhatsApp (646) 770-1541.';
       status.className = 'status err';
-    }).then(function () { btn.disabled = false; btn.textContent = 'Send request'; });
+    }).then(function () { btn.disabled = false; btn.textContent = 'Send'; });
   });
 })();
 </script>
