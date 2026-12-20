@@ -24,7 +24,7 @@
   function addr(a) { if (!a) return ''; return [a.line1, a.line2, [a.city, a.state].filter(Boolean).join(', ') + ' ' + (a.postal_code || '')].filter(function (x) { return x && x.trim(); }).join('\n'); }
 
   function itemLabel(i) {
-    var q = i.pack_qty ? i.quantity + ' × ' + (i.pack_label || i.pack_qty + ' ' + (i.unit || '')) : i.quantity + ' ×';
+    var q = i.pack_qty ? i.quantity + ' × ' + (i.pack_label || i.pack_qty + ' ' + (i.unit || '')) : i.quantity + (i.unit && i.unit !== 'bag' ? ' ' + VZ.plural(i.unit, i.quantity) : ' ×');
     return q + ' ' + i.product_name;
   }
   function itemDetails(i) {
@@ -79,14 +79,25 @@
         order_items: [{ product_name: prod.name, unit: prod.unit, season_name: (D.seasons.filter(function (s) { return s.id === prod.season_id; })[0] || {}).name, unit_price_cents: prod.price_cents, quantity: qty, total_units: qty, choices: {}, design: null, line_total_cents: sub }]
       };
     });
-    // a few custom Purim orders
-    [['Esty Brach', 'Bais Yaakov', 'paid', 0, 1, { 'Size & shape': '3" round' }, { mode: 'text', text: 'Purim Sameach from the Brach Family' }],
-     ['Avi Schwartz', '', 'proof_sent', 1, 0, { 'Width': '1"', 'Ribbon color': 'Gold' }, { mode: 'upload', path: 'artwork/demo/logo.png', file_name: 'schwartz-logo.png', text: '' }],
-     ['Tzivia Roth', 'Kehilas Yaakov', 'approved', 0, 2, { 'Size & shape': '2" round' }, { mode: 'template', template: 'Happy Purim crown', text: 'The Roths' }]
+    // a few custom Purim orders (sample data for the preview only)
+    var customs = D.products.filter(function (x) { return (x.design_modes || []).length; });
+    var stk = customs.filter(function (x) { return x.unit === 'sheet'; })[0] || customs[0];
+    var rib = customs.filter(function (x) { return x.unit === 'yard'; })[0] || customs[0];
+    [['Esty Brach', 'Bais Yaakov', 'paid', stk, 5, {}, { mode: 'text', text: 'Purim Sameach from the Brach Family', tfit: { font: 'Great Vibes', color: '#5E17EB', s: 1.2, x: 0, y: 0 } }],
+     ['Avi Schwartz', '', 'proof_sent', rib, 1, { 'Width': '1"', 'Ribbon color': 'Gold' }, { mode: 'upload', path: 'artwork/demo/logo.png', file_name: 'schwartz-logo.png', text: '' }],
+     ['Tzivia Roth', 'Kehilas Yaakov', 'approved', stk, 4, {}, { mode: 'template', template: 'Happy Purim crown', text: 'The Roths' }]
     ].forEach(function (c, i) {
-      var prod = sticker[c[3]], pk = prod.packs[c[4]];
-      var extra = 0; prod.option_groups.forEach(function (g) { var ch = g.choices.filter(function (x) { return x.label === c[5][g.label]; })[0]; extra += ch ? ch.extra_cents || 0 : 0; });
-      var each = pk.price_cents + extra * pk.qty, tot = each * 2, del = VZ.deliveryCents(D.settings, 'local', 0, tot);
+      var prod = c[3], count = c[4], item;
+      if (prod.pricing === 'packs') {
+        var pk = prod.packs[0], extra = 0;
+        prod.option_groups.forEach(function (g) { var ch = g.choices.filter(function (x) { return x.label === c[5][g.label]; })[0]; extra += ch ? ch.extra_cents || 0 : 0; });
+        var each = pk.price_cents + extra * pk.qty;
+        item = { unit_price_cents: each, quantity: count, pack_qty: pk.qty, pack_label: pk.label, total_units: pk.qty * count, line_total_cents: each * count };
+      } else {
+        var pr = VZ.priceLine(prod, { count: count, choices: {}, design: c[6] });
+        item = { unit_price_cents: Math.round(pr.total / count), quantity: count, total_units: count, line_total_cents: pr.total };
+      }
+      var tot = item.line_total_cents, del = VZ.deliveryCents(D.settings, 'local', 0, tot);
       var created = new Date(now - (i * 9 + 1) * 3600e3).toISOString();
       D.orders.unshift({ id: 'c' + i, order_number: 'VZ-' + (1015 - i), status: c[2], needs_proof: true, proof_url: c[2] === 'paid' ? '' : 'https://drive.google.com/example-proof',
         customer_name: c[0], organization: c[1], email: c[0].split(' ')[0].toLowerCase() + '@example.com', phone: '(347) 555-02' + (20 + i),
@@ -94,7 +105,7 @@
         subtotal_cents: tot, delivery_cents: del, total_cents: tot + del, amount_paid_cents: tot + del,
         ship_name: c[0], ship_address: { line1: (400 + i * 11) + ' Avenue J', city: 'Brooklyn', state: 'NY', postal_code: '11230', country: 'US' },
         tracking_carrier: '', tracking_number: '', admin_notes: '', created_at: created, paid_at: created,
-        order_items: [{ product_name: prod.name, unit: prod.unit, season_name: 'Purim', unit_price_cents: each, quantity: 2, pack_qty: pk.qty, pack_label: pk.label, total_units: pk.qty * 2, choices: c[5], design: c[6], line_total_cents: tot }] });
+        order_items: [Object.assign({ product_name: prod.name, unit: prod.unit, season_name: 'Purim', choices: c[5], design: c[6] }, item)] });
     });
     var later = function (v) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(v))); }, 120); }); };
     api = {

@@ -88,10 +88,10 @@ window.VZ_DEMO = {
    ],
    "requires_proof": true,
    "name": "Custom Stickers",
-   "subtitle": "2\" round, 12 per sheet",
+   "subtitle": "2.5\" round, 12 per sheet",
    "description": "Round stickers for mishloach manot, bags and boxes. Type your text, send your logo, or pick one of our designs.",
    "contents": [
-    "2\" round stickers, 12 on a sheet",
+    "2.5\" round stickers, 12 on a sheet",
     "$8 a sheet, or 4 sheets for $25",
     "We send a proof before printing"
    ],

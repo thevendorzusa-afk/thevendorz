@@ -64,7 +64,8 @@
       return;
     }
     var rect = /rect/i.test(choiceBy(/size|shape/i));
-    var cap = '<p class="pv-cap">' + esc(choiceBy(/size|shape/i)) + ' sticker. Rough preview; your proof shows the real layout.</p>';
+    var sizeLabel = choiceBy(/size|shape/i) || ((p.subtitle || '').match(/[\d.]+"[^,]*/) || [''])[0];
+    var cap = '<p class="pv-cap">' + esc(sizeLabel ? sizeLabel + ' sticker. ' : '') + 'Rough preview; your proof shows the real layout.</p>';
     if (d.mode === 'template' && d.template) {
       var t = p.templates.filter(function (x) { return x.name === d.template; })[0];
       if (t) {
