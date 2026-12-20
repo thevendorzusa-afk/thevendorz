@@ -650,6 +650,10 @@
       .catch(function (err) { m.textContent = 'Could not send: ' + err.message; m.style.color = 'var(--err)'; });
   });
 
+  if (VZ.DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname)) {
+    $('.a-main').innerHTML = '<div class="form-card a-login"><h2>Admin not set up yet</h2><p class="muted">Connect the database first (see SETUP.md). This page will then show your orders after you sign in.</p></div>';
+    return;
+  }
   $('#demo-banner').hidden = !VZ.DEMO;
   api.session().then(function (u) {
     if (!u) return showLogin();
