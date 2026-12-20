@@ -350,7 +350,7 @@
 
   // ─────────────────────────── sticker sheet print ───────────────────────────
   var OFF_KEY = 'vz_print_offset';
-  function getOffset() { try { var o = JSON.parse(localStorage.getItem(OFF_KEY) || '{}'); return { x: +o.x || 0, y: +o.y || 0 }; } catch (e) { return { x: 0, y: 0 }; } }
+  function getOffset() { try { var o = JSON.parse(localStorage.getItem(OFF_KEY) || '{}'); return { x: +o.x || 0, y: +o.y || 0, sx: +o.sx || 100, sy: +o.sy || 100 }; } catch (e) { return { x: 0, y: 0, sx: 100, sy: 100 }; } }
   function setOffset(o) { try { localStorage.setItem(OFF_KEY, JSON.stringify(o)); } catch (e) {} }
   function productFor(item) {
     var load = products.length ? Promise.resolve(products) : api.products().then(function (p) { products = p || []; return products; });
@@ -372,12 +372,16 @@
       view.innerHTML = '<div class="vzs-bar">' +
         '<b>' + esc(o.order_number) + ' · ' + esc(item.product_name) + ' · ' + pages + ' sheet' + (pages > 1 ? 's' : '') + '</b><span class="grow"></span>' +
         '<label><input type="checkbox" id="sh-outline"> Show circle outlines</label>' +
-        '<label title="Moves everything on the page, for printers that print slightly off">Nudge right <input type="number" id="sh-x" step="0.01" value="' + off.x + '"> in</label>' +
-        '<label>down <input type="number" id="sh-y" step="0.01" value="' + off.y + '"> in</label>' +
+        '<details class="sh-cal"' + (off.x || off.y || off.sx !== 100 || off.sy !== 100 ? ' open' : '') + '><summary>Printer calibration' + (off.x || off.y || off.sx !== 100 || off.sy !== 100 ? ' (adjusted)' : '') + '</summary>' +
+        '<label title="Moves everything on the page. Use a minus number to move left">Move right <input type="number" id="sh-x" step="0.005" value="' + off.x + '"> in</label>' +
+        '<label title="Use a minus number to move up">Move down <input type="number" id="sh-y" step="0.005" value="' + off.y + '"> in</label>' +
+        '<label title="If the left column lines up but the right one is off, your printer stretches or shrinks across the page">Stretch across <input type="number" id="sh-sx" step="0.05" value="' + off.sx + '"> %</label>' +
+        '<label title="If the top row lines up but the bottom row is off, your printer stretches or shrinks down the page">Stretch down <input type="number" id="sh-sy" step="0.05" value="' + off.sy + '"> %</label>' +
+        '<button class="btn white small" type="button" id="sh-reset">Reset</button></details>' +
         '<button class="btn white small" type="button" id="sh-test">Print alignment test</button>' +
         '<button class="btn small" type="button" id="sh-print">Print ' + pages + ' sheet' + (pages > 1 ? 's' : '') + '</button>' +
         '<button class="icon-btn" type="button" id="sh-close" aria-label="Close">✕</button>' +
-        '<p class="vzs-note" style="flex-basis:100%">Layout: ' + esc(VZ.sheet.LAYOUT.name) + '. In the print dialog choose <b>Letter</b> paper, <b>Actual size / 100%</b> (not "Fit to page") and <b>Margins: None</b>. Print the alignment test on plain paper first and hold it over a sticker sheet against the light; if it\'s off, adjust the nudge and test again. Your nudge is remembered on this computer.</p>' +
+        '<p class="vzs-note" style="flex-basis:100%">Layout: ' + esc(VZ.sheet.LAYOUT.name) + '. In the print dialog choose <b>Letter</b> paper, <b>Actual size / 100%</b> (not "Fit to page") and <b>Margins: None</b>. The layout is measured from Koala\'s own template. To check your printer: print the alignment test on plain paper, put it under a Koala sheet and hold both up to a window. Each solid circle should sit on a sticker edge (the dotted rings are 1/32" in and out). If every circle is off the same way, use Move; if the top-left lines up but the far side or bottom drifts, use Stretch (0.1% is about 1/100" across the page). Test again until it matches. Settings are remembered on this computer.</p>' +
         '</div><div class="vzs-scroll"><div class="vzs-fit" id="sh-fit"></div></div>';
       document.body.appendChild(view);
       var printRoot = document.getElementById('vzs-print');
@@ -390,7 +394,8 @@
         el.style.height = (1056 * s) + 'px'; el.style.width = (816 * s) + 'px';
       }
       function draw() {
-        var o2 = { x: +view.querySelector('#sh-x').value || 0, y: +view.querySelector('#sh-y').value || 0 };
+        var clamp = function (v, lo, hi, def) { v = +v; return isFinite(v) && v !== 0 ? Math.max(lo, Math.min(hi, v)) : def; };
+        var o2 = { x: clamp(view.querySelector('#sh-x').value, -0.5, 0.5, 0), y: clamp(view.querySelector('#sh-y').value, -0.5, 0.5, 0), sx: clamp(view.querySelector('#sh-sx').value, 95, 105, 100), sy: clamp(view.querySelector('#sh-sy').value, 95, 105, 100) };
         setOffset(o2);
         var outl = view.querySelector('#sh-outline').checked;
         VZ.sheet.sheetHTML(d, Object.assign({}, opts, { pages: 1, outlines: outl, offset: o2 })).then(function (h) { view.querySelector('#sh-fit').innerHTML = h; fit(); });
@@ -407,9 +412,10 @@
         });
       }
       window.addEventListener('afterprint', function () { document.body.classList.remove('vzs-printing'); printRoot.innerHTML = ''; });
-      view.addEventListener('change', function (e) { if (/sh-(x|y|outline)/.test(e.target.id)) draw(); });
+      view.addEventListener('change', function (e) { if (/sh-(x|y|sx|sy|outline)/.test(e.target.id)) draw(); });
       view.addEventListener('click', function (e) {
         if (e.target.id === 'sh-close' || e.target === view) { view.remove(); window.removeEventListener('resize', fit); }
+        if (e.target.id === 'sh-reset') { view.querySelector('#sh-x').value = 0; view.querySelector('#sh-y').value = 0; view.querySelector('#sh-sx').value = 100; view.querySelector('#sh-sy').value = 100; draw(); }
         if (e.target.id === 'sh-print') doPrint(false);
         if (e.target.id === 'sh-test') doPrint(true);
       });

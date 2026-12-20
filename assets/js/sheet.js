@@ -1,7 +1,10 @@
 // Sticker sheet layout + rendering, shared by the admin (print) and the product page (watermarked proof).
-// Layout measured from Koala's "Round Labels 2.5", 12 per sheet" template (an Avery-made Letter template):
-// 8.5" x 11" page, 2.5" circles, 3 across x 4 down, 0.25" side margins and column gaps,
-// 0.4375" top margin, 2.5417" from one row to the next.
+// Layout measured from Koala's own template file (koalapaper.com/get-template → "Round Labels 2.5"
+// 12 per sheet", Round_2.5_12.pdf, made in Avery Design & Print), Dec 2026, at 96, 84 and 221 px/inch:
+// 8.5" x 11" page, 2.5" circles, 3 across x 4 down.
+//   across: 0.25" side margins, 0.25" between columns (pitch 2.75")       -> left edges 0.25, 3.00, 5.75
+//   down:   7/16" top margin, 1/32" between rows (pitch 2-17/32" = 2.53125") -> top edges 0.4375, 2.96875, 5.5, 8.03125
+//           (so the bottom margin is 15/32"; the layout is not centred top-to-bottom)
 (function () {
   var VZ = window.VZ = window.VZ || {};
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -10,10 +13,10 @@
     name: 'Koala / Avery 2.5" round, 12 per sheet',
     page: { w: 8.5, h: 11 }, d: 2.5,
     xs: [0.25, 3.0, 5.75],
-    ys: [0.4375, 2.979167, 5.520833, 8.0625],
+    ys: [0.4375, 2.96875, 5.5, 8.03125],
     // Bleed: the sticker's background and edge are printed past the cut line so a slightly
     // off-center print or cut never leaves a white rim. 1/16" all round, but never past the
-    // halfway point to the next sticker (rows are only 1/24" apart on this sheet).
+    // halfway point to the next sticker (rows are only 1/32" apart on this sheet, so 1/64" there).
     bleed: 0.0625
   };
 
@@ -127,7 +130,7 @@
     opts = opts || {};
     var L = LAYOUT, off = opts.offset || { x: 0, y: 0 }, pages = Math.max(1, Math.min(100, opts.pages || 1));
     var inner = opts.onlyOutlines ? Promise.resolve('') : stickerHTML(design, opts);
-    var ox = +off.x || 0, oy = +off.y || 0, b = opts.onlyOutlines ? 0 : L.bleed, f = function (n) { return +n.toFixed(4); };
+    var ox = 0, oy = 0, b = opts.onlyOutlines ? 0 : L.bleed, f = function (n) { return +n.toFixed(4); };
     // how far a sticker may bleed toward each side: up to b, never past half the gap to its neighbour (page edge = whole margin)
     function room(list, i, edgeTotal) {
       var before = i === 0 ? list[0] : (list[i] - (list[i - 1] + L.d)) / 2;
@@ -142,17 +145,37 @@
         var ry = room(L.ys, yi, L.page.h);
         L.xs.forEach(function (x, xi) {
           var rx = room(L.xs, xi, L.page.w);
-          var cell = '<div class="vzs-cell' + (b ? ' bled' : '') + (opts.outlines || opts.onlyOutlines ? ' outline' : '') + '" style="left:' + b + 'in;top:' + b + 'in;width:' + L.d + 'in;height:' + L.d + 'in">' + sticker + '</div>';
+          var cell = '<div class="vzs-cell' + (b ? ' bled' : '') + (opts.onlyOutlines ? ' cut' : opts.outlines ? ' outline' : '') + '" style="left:' + b + 'in;top:' + b + 'in;width:' + L.d + 'in;height:' + L.d + 'in">' + sticker + '</div>';
           if (!b) { cells += cell.replace('left:0in;top:0in', 'left:' + f(x + ox) + 'in;top:' + f(y + oy) + 'in'); return; }
           // clip box (the bleed limits) > bleed circle (backdrop colour) > the 2.5" sticker itself
           cells += '<div class="vzs-clip" style="left:' + f(x + ox - rx[0]) + 'in;top:' + f(y + oy - ry[0]) + 'in;width:' + f(L.d + rx[0] + rx[1]) + 'in;height:' + f(L.d + ry[0] + ry[1]) + 'in">' +
             '<div class="vzs-bleed" style="left:' + f(rx[0] - b) + 'in;top:' + f(ry[0] - b) + 'in;width:' + f(L.d + 2 * b) + 'in;height:' + f(L.d + 2 * b) + 'in;background:' + backdrop + '">' + cell + '</div></div>';
         });
       });
+      // printer calibration: shift and stretch the whole layout (stretch is 100 = exact)
+      var sx = +off.sx || 100, sy = +off.sy || 100, cal = 'translate(' + (+off.x || 0) + 'in,' + (+off.y || 0) + 'in)' + (sx !== 100 || sy !== 100 ? ' scale(' + sx / 100 + ',' + sy / 100 + ')' : '');
+      if (opts.onlyOutlines) cells += guides();
+      cells = '<div class="vzs-cal" style="transform:' + cal + '">' + cells + '</div>';
       var wm = opts.watermark ? '<div class="vzs-wm" aria-hidden="true">' + new Array(40).join('<span>' + esc(opts.watermark) + '</span>') + '</div>' : '';
       var page = '<div class="vzs-page' + (opts.watermark ? ' proof' : '') + '">' + cells + wm + '</div>';
       return new Array(pages + 1).join(page);
     });
+  }
+
+  // Alignment test extras: rings 1/32" inside and outside each cut line, centre crosses, and
+  // so you can read how far off a test print is.
+  function guides() {
+    var L = LAYOUT, h = '', r = L.d / 2, t = 1 / 32;
+    L.ys.forEach(function (y) {
+      L.xs.forEach(function (x) {
+        [-t, t].forEach(function (dd) {
+          h += '<div class="vzs-ring" style="left:' + (x - dd) + 'in;top:' + (y - dd) + 'in;width:' + (L.d + 2 * dd) + 'in;height:' + (L.d + 2 * dd) + 'in"></div>';
+        });
+        h += '<div class="vzs-cross" style="left:' + (x + r) + 'in;top:' + (y + r) + 'in"></div>';
+      });
+    });
+    h += '<div class="vzs-testnote">Alignment test · ' + esc(L.name) + ' · solid line = cut line, dotted rings = 1/32" in and out · print at 100% / Actual size, margins None</div>';
+    return h;
   }
 
   VZ.sheet = { LAYOUT: LAYOUT, sheetHTML: sheetHTML, stickerHTML: stickerHTML, loadFont: loadFont, bgOf: bgOf, bgCss: bgCss, applyBgToSvg: applyBgToSvg };

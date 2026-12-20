@@ -40,3 +40,13 @@
 #vzs-print{display:none;}
 @media print{ #vzs-print{display:block;} }
 .vzs-view{background:rgba(30,23,18,.92);}
+.vzs-cal{position:absolute;inset:0;transform-origin:0 0;}
+.vzs-ring{position:absolute;border-radius:50%;border:.5pt dotted #888;box-sizing:border-box;margin:-.25pt 0 0 -.25pt;}
+.vzs-cross{position:absolute;width:.3in;height:.3in;margin:-.15in 0 0 -.15in;background:linear-gradient(#000,#000) center/100% .5pt no-repeat,linear-gradient(#000,#000) center/.5pt 100% no-repeat;}
+.vzs-testnote{position:absolute;left:.25in;right:.25in;bottom:.12in;font:7pt Arial,sans-serif;color:#444;text-align:center;}
+.vzs-cell.cut{box-shadow:0 0 0 .25pt #000,inset 0 0 0 .25pt #000;}
+.sh-cal{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;}
+.sh-cal summary{cursor:pointer;font-weight:600;}
+.sh-cal[open]{flex-basis:100%;}
+.sh-cal label{display:inline-flex;gap:6px;align-items:center;margin-right:12px;}
+.sh-cal input[type=number]{width:80px;}
