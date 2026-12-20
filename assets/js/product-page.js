@@ -33,7 +33,11 @@
         var len = (val || 'Your name here').length;
         var size = len > 14 ? Math.max(11, base * 14 / len) : base;
         t.setAttribute('font-size', (size * (st ? st.s : 1)).toFixed(1));
-        if (st && st.font) t.setAttribute('font-family', "'" + st.font + "', sans-serif");
+        if (st && st.font) {
+          loadFont(st.font);
+          t.setAttribute('font-family', "'" + st.font + "', sans-serif");
+          if (FONT_INFO[st.font] && !FONT_INFO[st.font].b) t.setAttribute('font-weight', '400');
+        }
         if (st && st.color) t.setAttribute('fill', st.color);
         if (!val) t.setAttribute('opacity', '.45');
       }
@@ -132,8 +136,8 @@
   var loadedFonts = {};
   function loadFont(fam, previewText) {
     if (!fam || !FONT_INFO[fam]) return;
-    var key = fam + (previewText ? '|p' : '');
-    if (loadedFonts[key] || loadedFonts[fam]) return;
+    var key = previewText ? fam + '|p' : fam;
+    if (loadedFonts[key] || (previewText && loadedFonts[fam])) return;
     loadedFonts[key] = 1;
     var l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') +
