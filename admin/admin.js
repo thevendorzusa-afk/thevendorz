@@ -42,6 +42,8 @@
         if (f && (Math.round(f.s * 100) !== 100 || f.r || Math.round(f.x) || Math.round(f.y))) out.push('Logo placement: size ' + Math.round(f.s * 100) + '%, rotated ' + (f.r || 0) + '°, moved ' + Math.round(f.x || 0) + '% across, ' + Math.round(f.y || 0) + '% down');
       }
     }
+    if (d && d.bg && d.bg.type === 'solid') out.push('Background: solid ' + d.bg.c1);
+    if (d && d.bg && d.bg.type === 'gradient') out.push('Background: gradient ' + d.bg.c1 + ' to ' + d.bg.c2 + ', ' + d.bg.angle + '°');
     if (d && d.tfit && d.text) out.push('Text style: font ' + (d.tfit.font || 'standard') + ', color ' + String(d.tfit.color) + ', size ' + Math.round((d.tfit.s || 1) * 100) + '%');
     return out;
   }
@@ -83,8 +85,9 @@
     var customs = D.products.filter(function (x) { return (x.design_modes || []).length; });
     var stk = customs.filter(function (x) { return x.unit === 'sheet'; })[0] || customs[0];
     var rib = customs.filter(function (x) { return x.unit === 'yard'; })[0] || customs[0];
-    [['Esty Brach', 'Bais Yaakov', 'paid', stk, 5, {}, { mode: 'text', text: 'Purim Sameach from the Brach Family', tfit: { font: 'Great Vibes', color: '#5E17EB', s: 1.2, x: 0, y: 0 } }],
+    [['Esty Brach', 'Bais Yaakov', 'paid', stk, 5, {}, { mode: 'text', text: 'Purim Sameach from the Brach Family', tfit: { font: 'Great Vibes', color: '#5E17EB', s: 1.2, x: 0, y: 0 }, bg: { type: 'gradient', c1: '#FFDE59', c2: '#FF66C4', angle: 135 } }],
      ['Avi Schwartz', '', 'proof_sent', rib, 1, { 'Width': '1"', 'Ribbon color': 'Gold' }, { mode: 'upload', path: 'artwork/demo/logo.png', file_name: 'schwartz-logo.png', text: '' }],
+     ['Malky Gross', 'Ahavas Chesed', 'paid', stk, 2, {}, { mode: 'upload', path: 'artwork/demo/logo.png', file_name: 'ahavas-chesed.png', text: 'Purim Sameach', fit: { s: 0.9, x: 0, y: -8, r: 0 }, tfit: { font: 'Pacifico', color: '#FFFFFF', s: 1.1, x: 0, y: 28 }, bg: { type: 'solid', c1: '#004AAD' } }],
      ['Tzivia Roth', 'Kehilas Yaakov', 'approved', stk, 4, {}, { mode: 'template', template: 'Happy Purim crown', text: 'The Roths' }]
     ].forEach(function (c, i) {
       var prod = c[3], count = c[4], item;
@@ -105,7 +108,7 @@
         subtotal_cents: tot, delivery_cents: del, total_cents: tot + del, amount_paid_cents: tot + del,
         ship_name: c[0], ship_address: { line1: (400 + i * 11) + ' Avenue J', city: 'Brooklyn', state: 'NY', postal_code: '11230', country: 'US' },
         tracking_carrier: '', tracking_number: '', admin_notes: '', created_at: created, paid_at: created,
-        order_items: [Object.assign({ product_name: prod.name, unit: prod.unit, season_name: 'Purim', choices: c[5], design: c[6] }, item)] });
+        order_items: [Object.assign({ product_id: prod.id, product_name: prod.name, unit: prod.unit, season_name: 'Purim', choices: c[5], design: c[6] }, item)] });
     });
     var later = function (v) { return new Promise(function (r) { setTimeout(function () { r(JSON.parse(JSON.stringify(v))); }, 120); }); };
     api = {
@@ -130,7 +133,11 @@
       settings: function () { return later(D.settings); },
       saveSettings: function (s) { Object.assign(D.settings, s); return later(D.settings); },
       upload: function (file) { return new Promise(function (r) { var fr = new FileReader(); fr.onload = function () { r(fr.result); }; fr.readAsDataURL(file); }); },
-      artworkUrl: function () { return Promise.reject(new Error('Preview mode: no real files')); },
+      artworkUrl: function () {
+        // preview mode: a sample logo stands in for the customer's file
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#1D2B5C"/><circle cx="150" cy="120" r="70" fill="#FFC931"/><text x="150" y="245" font-family="Georgia,serif" font-size="34" fill="#fff" text-anchor="middle">SAMPLE LOGO</text></svg>';
+        return Promise.resolve('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+      },
       signOut: function () { toast('Preview mode: nothing to sign out of.'); return later(true); }
     };
   } else {
@@ -273,7 +280,10 @@
           var det = itemDetails(i);
           return '<tr><td><b>' + esc(itemLabel(i)) + '</b> <span class="muted small">' + esc(i.season_name || '') + ' · ' + money(i.unit_price_cents) + (i.pack_qty ? ' per pack' : ' each') + '</span>' +
             (det.length ? '<div class="a-design">' + det.map(esc).join('<br>') + '</div>' : '') +
-            (i.design && i.design.mode === 'upload' ? '<button type="button" class="btn white small" data-art="' + n + '" style="margin-top:6px">Open customer logo</button>' : '') +
+            '<div class="a-actions" style="margin-top:6px">' +
+            (i.design && i.design.mode === 'upload' ? '<button type="button" class="btn white small" data-art="' + n + '">Open customer logo</button>' : '') +
+            (i.unit === 'sheet' && i.design ? '<button type="button" class="btn small" data-sheet="' + n + '">Preview &amp; print sheet' + (i.quantity > 1 ? 's (' + i.quantity + ')' : '') + '</button>' : '') +
+            '</div>' +
             '</td><td>' + money(i.line_total_cents) + '</td></tr>';
         }).join('') +
         '<tr><td>' + (o.delivery_method === 'local' ? 'Local delivery' : 'Shipping') + '</td><td>' + (o.delivery_cents ? money(o.delivery_cents) : 'Free') + '</td></tr>' +
@@ -322,6 +332,8 @@
         api.artworkUrl(it.design.path).then(function (u) { if (w) w.location = u; else location.href = u; })
           .catch(function (x) { if (w) w.close(); toast(x.message); });
       }
+      var sh = e.target.closest('[data-sheet]');
+      if (sh) openSheet(o, o.order_items[+sh.dataset.sheet]);
       if (e.target.id === 'proof-save') save({ proof_url: $('#proof-url').value.trim() }, 'Proof link saved');
       if (e.target.id === 'o-copy') {
         var text = (o.ship_name ? o.ship_name + '\n' : '') + a;
@@ -333,6 +345,76 @@
       var patch = { admin_notes: $('#o-notes').value };
       if ($('#o-track')) { patch.tracking_carrier = $('#o-carrier').value.trim(); patch.tracking_number = $('#o-track').value.trim(); }
       save(patch);
+    });
+  }
+
+  // ─────────────────────────── sticker sheet print ───────────────────────────
+  var OFF_KEY = 'vz_print_offset';
+  function getOffset() { try { var o = JSON.parse(localStorage.getItem(OFF_KEY) || '{}'); return { x: +o.x || 0, y: +o.y || 0 }; } catch (e) { return { x: 0, y: 0 }; } }
+  function setOffset(o) { try { localStorage.setItem(OFF_KEY, JSON.stringify(o)); } catch (e) {} }
+  function productFor(item) {
+    var load = products.length ? Promise.resolve(products) : api.products().then(function (p) { products = p || []; return products; });
+    return load.then(function (ps) {
+      return ps.filter(function (p) { return p.id === item.product_id; })[0] || ps.filter(function (p) { return p.name === item.product_name; })[0] || null;
+    });
+  }
+  function openSheet(o, item) {
+    var d = item.design || {};
+    Promise.all([productFor(item), d.mode === 'upload' && d.path ? api.artworkUrl(d.path).catch(function () { return ''; }) : Promise.resolve('')]).then(function (r) {
+      var prod = r[0], imageUrl = r[1];
+      var opts = {
+        templateUrl: function (name) { var t = prod && (prod.templates || []).filter(function (x) { return x.name === name; })[0]; return t ? img(t.image_url) : ''; },
+        imageUrl: imageUrl
+      };
+      var view = document.createElement('div');
+      view.className = 'vzs-view';
+      var off = getOffset(), pages = Math.max(1, Math.min(100, item.quantity || 1));
+      view.innerHTML = '<div class="vzs-bar">' +
+        '<b>' + esc(o.order_number) + ' · ' + esc(item.product_name) + ' · ' + pages + ' sheet' + (pages > 1 ? 's' : '') + '</b><span class="grow"></span>' +
+        '<label><input type="checkbox" id="sh-outline"> Show circle outlines</label>' +
+        '<label title="Moves everything on the page, for printers that print slightly off">Nudge right <input type="number" id="sh-x" step="0.01" value="' + off.x + '"> in</label>' +
+        '<label>down <input type="number" id="sh-y" step="0.01" value="' + off.y + '"> in</label>' +
+        '<button class="btn white small" type="button" id="sh-test">Print alignment test</button>' +
+        '<button class="btn small" type="button" id="sh-print">Print ' + pages + ' sheet' + (pages > 1 ? 's' : '') + '</button>' +
+        '<button class="icon-btn" type="button" id="sh-close" aria-label="Close">✕</button>' +
+        '<p class="vzs-note" style="flex-basis:100%">Layout: ' + esc(VZ.sheet.LAYOUT.name) + '. In the print dialog choose <b>Letter</b> paper, <b>Actual size / 100%</b> (not "Fit to page") and <b>Margins: None</b>. Print the alignment test on plain paper first and hold it over a sticker sheet against the light; if it\'s off, adjust the nudge and test again. Your nudge is remembered on this computer.</p>' +
+        '</div><div class="vzs-scroll"><div class="vzs-fit" id="sh-fit"></div></div>';
+      document.body.appendChild(view);
+      var printRoot = document.getElementById('vzs-print');
+      if (!printRoot) { printRoot = document.createElement('div'); printRoot.id = 'vzs-print'; document.body.appendChild(printRoot); }
+
+      function fit() {
+        var box = view.querySelector('.vzs-scroll'), el = view.querySelector('#sh-fit');
+        var s = Math.min(1, (box.clientWidth - 40) / 816);
+        el.style.transform = 'scale(' + s + ')';
+        el.style.height = (1056 * s) + 'px'; el.style.width = (816 * s) + 'px';
+      }
+      function draw() {
+        var o2 = { x: +view.querySelector('#sh-x').value || 0, y: +view.querySelector('#sh-y').value || 0 };
+        setOffset(o2);
+        var outl = view.querySelector('#sh-outline').checked;
+        VZ.sheet.sheetHTML(d, Object.assign({}, opts, { pages: 1, outlines: outl, offset: o2 })).then(function (h) { view.querySelector('#sh-fit').innerHTML = h; fit(); });
+      }
+      function doPrint(test) {
+        var o2 = getOffset();
+        VZ.sheet.sheetHTML(d, Object.assign({}, opts, { pages: test ? 1 : pages, onlyOutlines: test, outlines: !test && view.querySelector('#sh-outline').checked, offset: o2 })).then(function (h) {
+          printRoot.innerHTML = h;
+          document.body.classList.add('vzs-printing');
+          var imgs = [].slice.call(printRoot.querySelectorAll('img'));
+          Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }))
+            .then(function () { return document.fonts ? document.fonts.ready : 0; })
+            .then(function () { setTimeout(function () { window.print(); }, 50); });
+        });
+      }
+      window.addEventListener('afterprint', function () { document.body.classList.remove('vzs-printing'); printRoot.innerHTML = ''; });
+      view.addEventListener('change', function (e) { if (/sh-(x|y|outline)/.test(e.target.id)) draw(); });
+      view.addEventListener('click', function (e) {
+        if (e.target.id === 'sh-close' || e.target === view) { view.remove(); window.removeEventListener('resize', fit); }
+        if (e.target.id === 'sh-print') doPrint(false);
+        if (e.target.id === 'sh-test') doPrint(true);
+      });
+      window.addEventListener('resize', fit);
+      draw();
     });
   }
 

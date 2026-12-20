@@ -42,6 +42,7 @@
         if (!val) t.setAttribute('opacity', '.45');
       }
     });
+    if (p.unit === 'sheet' && VZ.sheet && state.design) VZ.sheet.applyBgToSvg(svg, VZ.sheet.bgOf(state.design));
     svg.removeAttribute('width'); svg.removeAttribute('height');
     svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Preview of your design');
     return svg;
@@ -86,7 +87,7 @@
       }
     }
     if (d.mode === 'upload' && localImg) {
-      stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2 has-logo' + (rect ? ' rect' : '') + '">' +
+      stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2 has-logo' + (rect ? ' rect' : '') + '"' + bgStyle() + '>' +
         '<div class="logo-frame" id="logo-frame" tabindex="0" role="application" aria-label="Your logo. Drag to move. Arrow keys move it, plus and minus resize it.">' +
         '<img id="logo-img" src="' + localImg + '" alt="Your logo" draggable="false"></div>' +
         '<span class="pv-t logo-text" id="logo-text" dir="auto" tabindex="0" role="application" aria-label="Your text. Drag to move. Arrow keys move it, plus and minus resize it."' + (text ? '' : ' hidden') + '>' + esc(text) + '</span>' + '</div>' +
@@ -97,7 +98,66 @@
     var inner = d.mode === 'upload'
       ? '<span class="pv-ph">' + (d.file_name ? 'Preview not available for this file type. We\'ll place it for you on the proof.' : 'Your logo') + '</span>' + (text ? '<span class="pv-t small">' + esc(text) + '</span>' : '')
       : '<span class="pv-t" dir="auto" style="' + inlineStyle(1) + ';font-size:calc(clamp(1.1rem,3vw,1.8rem) * ' + tfit().s + ')">' + esc(text || 'Your text here') + '</span>';
-    stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2' + (rect ? ' rect' : '') + '">' + inner + '</div>' + cap + '</div>';
+    stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2' + (rect ? ' rect' : '') + '"' + bgStyle() + '>' + inner + '</div>' + cap + '</div>';
+  }
+
+  // ── sticker background (solid or gradient) ──
+  function bgOn() { return p.unit === 'sheet' && VZ.sheet && state.design; }
+  function bgState() {
+    var b = state.design.bg || (state.design.bg = { type: 'none', c1: '#FFFFFF', c2: '#FFC931', angle: 135 });
+    return b;
+  }
+  function bgStyle() {
+    if (!bgOn()) return '';
+    var css = VZ.sheet.bgCss(VZ.sheet.bgOf(state.design));
+    return css ? ' style="background:' + css + '"' : '';
+  }
+  var GRAD_PRESETS = [['#FF66C4', '#FFDE59'], ['#5E17EB', '#38B6FF'], ['#00BF63', '#C1FF72'], ['#FF3131', '#FF914D'], ['#004AAD', '#5CE1E6'], ['#1E1712', '#B8860B'], ['#CB6CE6', '#8C52FF'], ['#FFFFFF', '#FFC931']];
+  var DIRS = [[0, '↑', 'Up'], [90, '→', 'Right'], [180, '↓', 'Down'], [270, '←', 'Left'], [135, '↘', 'Diagonal down'], [45, '↗', 'Diagonal up']];
+  function bgBlock() {
+    if (!bgOn()) return '';
+    var b = bgState(), tpl = state.design.mode === 'template';
+    var html = '<div class="tstyle bgstyle"><div class="adj-sep first"><b>Background</b></div>' +
+      '<div class="bg-types" role="radiogroup" aria-label="Background">' +
+      [['none', tpl ? 'Design\'s colors' : 'White'], ['solid', 'Solid color'], ['gradient', 'Gradient']].map(function (t) {
+        return '<label class="tile bgt"><input type="radio" name="bgtype" value="' + t[0] + '"' + (b.type === t[0] ? ' checked' : '') + '><span>' + t[1] + '</span></label>';
+      }).join('') + '</div>';
+    if (b.type === 'solid') {
+      html += '<div class="swatches">' + PALETTE.map(function (c) {
+        return '<button type="button" class="swatch" data-bghex="' + c + '" aria-pressed="' + (c.toLowerCase() === b.c1.toLowerCase()) + '" aria-label="Background ' + c + '" style="background:' + c + '"></button>';
+      }).join('') + '<label class="swatch custom" title="Any color"><input type="color" id="bg-c1" value="' + b.c1.toLowerCase() + '" aria-label="Pick any background color"><span aria-hidden="true">+</span></label></div>';
+    }
+    if (b.type === 'gradient') {
+      html += '<div class="grad-presets">' + GRAD_PRESETS.map(function (g) {
+        return '<button type="button" class="grad-chip" data-bgpreset="' + g[0] + ',' + g[1] + '" aria-label="Gradient ' + g[0] + ' to ' + g[1] + '" style="background:linear-gradient(135deg,' + g[0] + ',' + g[1] + ')"></button>';
+      }).join('') + '</div>' +
+        '<div class="grad-row"><label>From <input type="color" id="bg-c1" value="' + b.c1.toLowerCase() + '"></label>' +
+        '<span class="grad-bar" id="grad-bar" style="background:linear-gradient(90deg,' + b.c1 + ',' + b.c2 + ')"></span>' +
+        '<label>To <input type="color" id="bg-c2" value="' + b.c2.toLowerCase() + '"></label>' +
+        '<button type="button" class="btn white small" data-bgswap title="Swap colors">⇄</button></div>' +
+        '<div class="grad-row"><span class="small" style="font-weight:600">Direction</span>' + DIRS.map(function (dd) {
+          return '<button type="button" class="dir" data-bgdir="' + dd[0] + '" aria-label="' + dd[2] + '" aria-pressed="' + (b.angle === dd[0]) + '">' + dd[1] + '</button>';
+        }).join('') + '</div>' +
+        '<label class="adj-row"><span>Angle</span><input type="range" id="bg-angle" min="0" max="360" step="5" value="' + b.angle + '"><output id="bg-angle-out">' + b.angle + '°</output></label>';
+    }
+    return html + '</div>';
+  }
+  function bgRefresh(full) {
+    if (full) { render(); return; }
+    var b = bgState();
+    var bar = $('grad-bar'); if (bar) bar.style.background = 'linear-gradient(90deg,' + b.c1 + ',' + b.c2 + ')';
+    var ao = $('bg-angle-out'); if (ao) ao.textContent = b.angle + '°';
+    [].slice.call(document.querySelectorAll('[data-bghex]')).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.bghex.toLowerCase() === b.c1.toLowerCase()); });
+    [].slice.call(document.querySelectorAll('[data-bgdir]')).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.bgdir === b.angle); });
+    view = 'preview'; renderStage(); renderThumbs();
+    clearTimeout(bgRefresh._t); bgRefresh._t = setTimeout(renderBuy, 200);
+  }
+  function bgText() {
+    if (!bgOn()) return '';
+    var b = VZ.sheet.bgOf(state.design);
+    if (b.type === 'solid') return 'solid ' + b.c1.toUpperCase();
+    if (b.type === 'gradient') return 'gradient ' + b.c1.toUpperCase() + ' to ' + b.c2.toUpperCase() + ', ' + b.angle + '°';
+    return '';
   }
 
   function renderThumbs() {
@@ -344,6 +404,7 @@
         '<input class="input hex" id="tcolor-hex" value="' + t.color.toUpperCase() + '" maxlength="7" aria-label="Color code" spellcheck="false">' +
         '</div></div>' +
       '</div>';
+      html += bgBlock();
       if (d.mode === 'upload' && typeof adjust === 'string') html += adjust;
       $('design-body').innerHTML = html;
       hebrewWarn();
@@ -403,6 +464,7 @@
         var tt = tfitText(); if (tt) lines.push('Text placement: ' + tt);
       }
     }
+    var bgt = bgText(); if (bgt) lines.push('Background: ' + bgt);
     p.option_groups.forEach(function (g) { lines.push(g.label + ': ' + (state.choices[g.key] || '')); });
     if (p.pricing === 'packs') {
       var pk = p.packs[state.pack];
@@ -512,6 +574,7 @@
     var pk = $('tcolor-pick'); if (pk && document.activeElement !== pk) pk.value = c;
   }
   panel.addEventListener('change', function (e) {
+    if (e.target.name === 'bgtype') { bgState().type = e.target.value; view = 'preview'; bgRefresh(true); return; }
     if (e.target.id !== 'tcolor-hex') return;
     var v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v;
     if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
@@ -520,6 +583,9 @@
   panel.addEventListener('input', function (e) {
     if (e.target.id === 'fit-s') { fit().s = +e.target.value / 100; applyFit(); return; }
     if (e.target.id === 'fit-r') { fit().r = +e.target.value; applyFit(); return; }
+    if (e.target.id === 'bg-c1') { bgState().c1 = e.target.value; bgRefresh(); return; }
+    if (e.target.id === 'bg-c2') { bgState().c2 = e.target.value; bgRefresh(); return; }
+    if (e.target.id === 'bg-angle') { bgState().angle = +e.target.value; bgRefresh(); return; }
     if (e.target.id === 'tfit-s') { tfit().s = +e.target.value / 100; $('tfit-s-out').textContent = e.target.value + '%'; if ($('logo-text')) applyFit(); else refreshText(); return; }
     if (e.target.id === 'tcolor-pick') { tfit().color = e.target.value; refreshText(); if ($('logo-text')) applyFit(); syncSwatches(); return; }
     if (e.target.id === 'font-q') { fshown = 60; renderFontList(); return; }
@@ -540,6 +606,13 @@
       var step = p.pricing === 'packs' || p.min_qty < 10 ? 1 : (cur >= 100 ? 10 : 5);
       state.count = Math.max(min, cur + (+b.dataset.cnt) * step); inp.value = state.count; renderBuy();
     }
+    var bh = e.target.closest('[data-bghex]');
+    if (bh) { bgState().c1 = bh.dataset.bghex; var c1 = $('bg-c1'); if (c1) c1.value = bh.dataset.bghex.toLowerCase(); bgRefresh(); return; }
+    var bp = e.target.closest('[data-bgpreset]');
+    if (bp) { var pr = bp.dataset.bgpreset.split(','); bgState().c1 = pr[0]; bgState().c2 = pr[1]; $('bg-c1').value = pr[0].toLowerCase(); $('bg-c2').value = pr[1].toLowerCase(); bgRefresh(); return; }
+    if (e.target.closest('[data-bgswap]')) { var bs = bgState(), t0 = bs.c1; bs.c1 = bs.c2; bs.c2 = t0; $('bg-c1').value = bs.c1.toLowerCase(); $('bg-c2').value = bs.c2.toLowerCase(); bgRefresh(); return; }
+    var bd = e.target.closest('[data-bgdir]');
+    if (bd) { bgState().angle = +bd.dataset.bgdir; var ar = $('bg-angle'); if (ar) ar.value = bgState().angle; bgRefresh(); return; }
     var sw = e.target.closest('[data-hex]');
     if (sw) { tfit().color = sw.dataset.hex; refreshText(); syncSwatches(); return; }
     if (e.target.closest('#font-btn')) { toggleFontPop(); return; }
@@ -574,6 +647,35 @@
       if (VZ.openCart) VZ.openCart();
     }
   });
+  // full sheet proof with a watermark (customers can't print it)
+  function openSheetProof() {
+    var view = document.createElement('div');
+    view.className = 'vzs-view';
+    view.innerHTML = '<div class="vzs-bar"><b>Your sheet: 12 stickers, 2.5&quot; round</b><span class="grow"></span>' +
+      '<button class="btn small" type="button" data-close>Back to editing</button>' +
+      '<p class="vzs-note" style="flex-basis:100%">This is a preview with a watermark. We send you a proper proof before we print, and the printed stickers have no watermark.</p></div>' +
+      '<div class="vzs-scroll"><div class="vzs-fit" id="sp-fit"></div></div>';
+    view.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.body.appendChild(view);
+    function fit() {
+      var box = view.querySelector('.vzs-scroll'), el = view.querySelector('#sp-fit');
+      if (!box) return;
+      var s = Math.min(1, (box.clientWidth - 40) / 816);
+      el.style.transform = 'scale(' + s + ')'; el.style.width = (816 * s) + 'px'; el.style.height = (1056 * s) + 'px';
+    }
+    VZ.sheet.sheetHTML(state.design, {
+      templateUrl: function (name) { var t = p.templates.filter(function (x) { return x.name === name; })[0]; return t ? t.image_url : ''; },
+      imageUrl: localImg || '', watermark: 'THE VENDORZ · PROOF'
+    }).then(function (h) { view.querySelector('#sp-fit').innerHTML = h; fit(); });
+    function close() { view.remove(); window.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey); $('see-sheet').focus(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    view.addEventListener('click', function (e) { if (e.target.closest('[data-close]') || e.target === view) close(); });
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', fit);
+    view.querySelector('[data-close]').focus();
+  }
+  $('see-sheet').addEventListener('click', openSheetProof);
+
   $('thumbs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-view]'); if (!b) return;
     view = b.dataset.view; renderStage(); renderThumbs();
@@ -625,6 +727,7 @@
     view = p.custom ? 'preview' : (p.image_url || 'preview');
     if (!p.custom) $('step-qty').querySelector('h2').textContent = 'Quantity';
     $('pdp').hidden = false;
+    $('see-sheet').hidden = !(p.unit === 'sheet' && p.design_modes.length && VZ.sheet);
     render();
 
     var others = season.products.filter(function (x) { return x !== p; });

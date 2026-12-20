@@ -633,3 +633,20 @@ body{background:var(--kraft);background-image:url("data:image/svg+xml,%3Csvg xml
 .input.hex{width:96px;padding:6px 8px;font-size:.92rem;font-family:ui-monospace,monospace;}
 .qty-total{font-size:1.05rem;}
 .qty-total .save{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#CDEFE4;font-size:.85rem;font-weight:700;}
+/* watermark on the live preview */
+.pdp-stage-wrap{display:grid;gap:10px;}
+.pdp-stage{position:relative;}
+.pdp-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Ctext x='130' y='90' transform='rotate(-30 130 80)' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='20' fill='rgba(30,23,18,0.13)'%3ETHE VENDORZ %C2%B7 PROOF%3C/text%3E%3C/svg%3E");}
+@media print{.pdp-stage,.vzs-view{display:none !important;}}
+/* background controls */
+.bg-types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.tile.bgt{display:grid;place-items:center;padding:9px 6px;font-weight:600;font-size:.9rem;text-align:center;}
+.grad-presets{display:flex;flex-wrap:wrap;gap:8px;}
+.grad-chip{width:40px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.25);cursor:pointer;}
+.grad-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.grad-row label{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem;}
+.grad-row input[type=color]{width:38px;height:30px;padding:0;border:1px solid rgba(0,0,0,.3);border-radius:6px;background:none;cursor:pointer;}
+.grad-bar{flex:1;min-width:80px;height:14px;border-radius:7px;border:1px solid rgba(0,0,0,.2);}
+.dir{width:34px;height:34px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);font-size:1rem;cursor:pointer;}
+.dir[aria-pressed="true"]{border:2px solid var(--ink);background:#fff;}

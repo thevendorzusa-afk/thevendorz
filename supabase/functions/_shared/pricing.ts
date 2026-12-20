@@ -37,6 +37,13 @@ function textStyle(t: any) {
   return { font, color, s: num(t.s, 0.4, 3, 1), x: num(t.x, -45, 45, 0), y: num(t.y, -45, 45, 30) };
 }
 
+function background(b: any) {
+  b = b || {};
+  const hex = (v: unknown, def: string) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : def);
+  return { type: ['solid', 'gradient'].includes(b.type) ? b.type : 'none', c1: hex(b.c1, '#FFFFFF'), c2: hex(b.c2, '#FFC931'), angle: num(b.angle, 0, 360, 135) };
+}
+
+const d0 = (line: LineIn) => (line.design || {}) as any;
 const ARTWORK_PATH = /^artwork\/[A-Za-z0-9/_-]+\.(png|jpe?g|webp|heic|heif|pdf)$/;
 
 /** Returns the priced line, or throws an Error with a customer-friendly message. */
@@ -76,6 +83,8 @@ export function priceLine(p: Product, line: LineIn): Priced {
       design = { mode: 'template', template: t.name, text, tfit: textStyle(d.tfit) };
     }
   }
+
+  if (design) design.bg = background(d0(line).bg);
 
   if (p.pricing === 'packs') {
     const pk = p.packs?.[Number(line.pack)];

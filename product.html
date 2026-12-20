@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=9h1">
+<link rel="stylesheet" href="assets/css/sheet.css?v=9j1">
+<link rel="stylesheet" href="assets/css/site.css?v=9j1">
 </head>
 <body data-page="shop">
 <div id="site-header"></div>
@@ -21,7 +22,10 @@
     <div class="pdp-grid" id="pdp" hidden>
       <div class="pdp-gallery">
         <div class="pdp-thumbs" id="thumbs" role="tablist" aria-label="Pictures"></div>
-        <div class="pdp-stage" id="stage" aria-live="polite"></div>
+        <div class="pdp-stage-wrap">
+          <div class="pdp-stage" id="stage" aria-live="polite"></div>
+          <button type="button" class="btn white block" id="see-sheet" hidden>See your full sheet of 12</button>
+        </div>
       </div>
 
       <form class="pdp-panel" id="panel" novalidate>
@@ -66,12 +70,13 @@
 
 <div id="site-footer"></div>
 
-<script src="assets/js/config.js?v=9h1"></script>
-<script src="assets/js/demo-data.js?v=9h1"></script>
-<script src="assets/js/store.js?v=9h1"></script>
-<script src="assets/js/site.js?v=9h1"></script>
-<script src="assets/js/products.js?v=9h1"></script>
-<script src="assets/js/fonts.js?v=9h1"></script>
-<script src="assets/js/product-page.js?v=9h1"></script>
+<script src="assets/js/config.js?v=9j1"></script>
+<script src="assets/js/demo-data.js?v=9j1"></script>
+<script src="assets/js/store.js?v=9j1"></script>
+<script src="assets/js/site.js?v=9j1"></script>
+<script src="assets/js/products.js?v=9j1"></script>
+<script src="assets/js/fonts.js?v=9j1"></script>
+<script src="assets/js/sheet.js?v=9j1"></script>
+<script src="assets/js/product-page.js?v=9j1"></script>
 </body>
 </html>
