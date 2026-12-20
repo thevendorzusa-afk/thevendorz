@@ -55,7 +55,13 @@ export function priceLine(p: Product, line: LineIn): Priced {
       design = { mode: 'text', text };
     } else if (d.mode === 'upload') {
       if (typeof d.path !== 'string' || !ARTWORK_PATH.test(d.path)) throw new Error(`Upload your logo for ${p.name}.`);
-      design = { mode: 'upload', path: d.path, file_name: String(d.file_name || '').slice(0, 120), text };
+      const n = (v: unknown, lo: number, hi: number, def: number) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x * 100) / 100)) : def; };
+      const f = d.fit || {};
+      const fit = { s: n(f.s, 0.2, 4, 1), x: n(f.x, -60, 60, 0), y: n(f.y, -60, 60, 0), r: n(f.r, -180, 180, 0) };
+      const t = d.tfit || {};
+      const tfit = { s: n(t.s, 0.4, 3, 1), x: n(t.x, -45, 45, 0), y: n(t.y, -45, 45, 30),
+        color: ['dark', 'white', 'red', 'gold'].includes(t.color) ? t.color : 'dark' };
+      design = { mode: 'upload', path: d.path, file_name: String(d.file_name || '').slice(0, 120), text, fit, tfit };
     } else if (d.mode === 'template') {
       const t = (p.templates || []).find((x) => x.name === d.template);
       if (!t) throw new Error(`Pick a design for ${p.name}.`);

@@ -34,7 +34,13 @@
     if (d) {
       if (d.mode === 'text') out.push('Text: “' + d.text + '”');
       if (d.mode === 'template') out.push('Design: ' + d.template + (d.text ? ' — “' + d.text + '”' : ''));
-      if (d.mode === 'upload') out.push('Customer logo' + (d.file_name ? ' (' + d.file_name + ')' : '') + (d.text ? ' + “' + d.text + '”' : ''));
+      if (d.mode === 'upload') {
+        out.push('Customer logo' + (d.file_name ? ' (' + d.file_name + ')' : '') + (d.text ? ' + “' + d.text + '”' : ''));
+        var f = d.fit;
+        var tf = d.tfit;
+        if (tf && d.text) out.push('Text placement: ' + tf.color + ', size ' + Math.round(tf.s * 100) + '%, ' + Math.round(tf.x) + '% across, ' + Math.round(tf.y) + '% from center vertically');
+        if (f && (Math.round(f.s * 100) !== 100 || f.r || Math.round(f.x) || Math.round(f.y))) out.push('Logo placement: size ' + Math.round(f.s * 100) + '%, rotated ' + (f.r || 0) + '°, moved ' + Math.round(f.x || 0) + '% across, ' + Math.round(f.y || 0) + '% down');
+      }
     }
     return out;
   }

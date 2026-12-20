@@ -587,3 +587,26 @@ body{background:var(--kraft);background-image:url("data:image/svg+xml,%3Csvg xml
 .wl-cat-img{background:var(--cream);border:1.5px solid var(--ink);}
 .pv-sticker-svg.rect{aspect-ratio:3/2;width:min(88%,480px);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:5%;display:grid;place-items:center;}
 .pv-sticker-svg.rect svg{transform:none;height:100%;width:auto;}
+/* logo editor */
+.pv-sticker2.has-logo{position:relative;padding:0;display:block;}
+.logo-frame{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;border-radius:inherit;}
+.logo-frame:active{cursor:grabbing;}
+.logo-frame:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;}
+.logo-frame img{position:absolute;left:50%;top:50%;width:70%;max-width:none;max-height:none;transform:translate(-50%,-50%);user-select:none;-webkit-user-drag:none;pointer-events:none;}
+.logo-text{position:absolute;left:8%;right:8%;bottom:12%;text-align:center;pointer-events:none;text-shadow:0 0 4px #fff,0 0 2px #fff;}
+.pv-sticker2.has-logo::after{content:"";position:absolute;inset:6%;border:1.5px dashed rgba(30,23,18,.25);border-radius:inherit;pointer-events:none;}
+.adjust{display:grid;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);}
+.adj-row{display:grid;grid-template-columns:60px 1fr 52px;align-items:center;gap:10px;font-weight:600;font-size:.92rem;}
+.adj-row input[type=range]{width:100%;accent-color:var(--ink);height:28px;}
+.adj-row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);}
+.adj-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.pv-band img{transition:none;}
+.logo-text{position:absolute;left:50%;top:80%;bottom:auto;right:auto;width:max-content;max-width:90%;white-space:normal;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;touch-action:none;user-select:none;font-size:clamp(1rem,2.6vw,1.5rem);line-height:1.1;padding:4px 6px;border-radius:6px;z-index:2;}
+.logo-text:hover,.logo-text:focus-visible{outline:1.5px dashed rgba(30,23,18,.5);}
+.logo-text:active{cursor:grabbing;}
+.adj-sep{padding-top:10px;border-top:1px solid var(--line);font-size:.95rem;}
+.tcolors{display:flex;gap:8px;}
+.tcolor{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(0,0,0,.3);cursor:pointer;}
+.tcolor[aria-pressed="true"]{outline:2.5px solid var(--ink);outline-offset:2px;}
+.logo-text{width:84%;max-width:84%;text-align:center;white-space:normal;word-break:break-word;}
+.adj-sep.first{border-top:0;padding-top:0;}
