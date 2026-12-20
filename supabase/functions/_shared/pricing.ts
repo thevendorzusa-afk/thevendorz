@@ -1,0 +1,91 @@
+// Pricing rules. The browser has a display-only copy in assets/js/store.js (priceLine / deliveryCents);
+// this server copy decides what the customer is actually charged. Keep the two in sync.
+export type Settings = {
+  local_delivery_fee_cents: number;
+  free_delivery_min_bags: number;
+  free_delivery_min_cents: number;
+  local_zip_prefixes: string[];
+  shipping_base_cents: number;
+  shipping_per_bag_cents: number;
+  shipping_enabled: boolean;
+};
+
+export type Product = {
+  id: string; name: string; unit: string; pricing: 'per_unit' | 'packs';
+  price_cents: number; min_qty: number;
+  packs: { qty: number; label?: string; price_cents: number }[];
+  option_groups: { key: string; label: string; choices: { label: string; extra_cents?: number }[] }[];
+  design_modes: string[]; text_max: number; templates: { name: string }[]; requires_proof: boolean;
+};
+
+export type LineIn = { count: number; pack?: number | null; choices?: Record<string, string>; design?: any };
+
+export type Priced = {
+  units: number; quantity: number; unit_price_cents: number; total_cents: number;
+  pack_qty: number | null; pack_label: string; choices: Record<string, string>; design: any;
+};
+
+const ARTWORK_PATH = /^artwork\/[A-Za-z0-9/_-]+\.(png|jpe?g|webp|heic|heif|pdf)$/;
+
+/** Returns the priced line, or throws an Error with a customer-friendly message. */
+export function priceLine(p: Product, line: LineIn): Priced {
+  const count = Number(line.count);
+  if (!Number.isInteger(count) || count < 1 || count > 5000) throw new Error(`Quantity for ${p.name} is not valid.`);
+
+  // options: every group needs a valid choice; extras are per piece
+  let extras = 0;
+  const choices: Record<string, string> = {};
+  for (const g of p.option_groups || []) {
+    const picked = String(line.choices?.[g.key] ?? '');
+    const c = g.choices.find((x) => x.label === picked);
+    if (!c) throw new Error(`Choose a ${g.label.toLowerCase()} for ${p.name}.`);
+    extras += c.extra_cents || 0;
+    choices[g.label] = c.label;
+  }
+
+  // design
+  let design: any = null;
+  const modes = p.design_modes || [];
+  if (modes.length) {
+    const d = line.design || {};
+    const text = typeof d.text === 'string' ? d.text.trim().slice(0, p.text_max || 60) : '';
+    if (!modes.includes(d.mode)) throw new Error(`Choose a design for ${p.name}.`);
+    if (d.mode === 'text') {
+      if (!text) throw new Error(`Enter the text for ${p.name}.`);
+      design = { mode: 'text', text };
+    } else if (d.mode === 'upload') {
+      if (typeof d.path !== 'string' || !ARTWORK_PATH.test(d.path)) throw new Error(`Upload your logo for ${p.name}.`);
+      design = { mode: 'upload', path: d.path, file_name: String(d.file_name || '').slice(0, 120), text };
+    } else if (d.mode === 'template') {
+      const t = (p.templates || []).find((x) => x.name === d.template);
+      if (!t) throw new Error(`Pick a design for ${p.name}.`);
+      design = { mode: 'template', template: t.name, text };
+    }
+  }
+
+  if (p.pricing === 'packs') {
+    const pk = p.packs?.[Number(line.pack)];
+    if (!pk) throw new Error(`Choose a pack size for ${p.name}.`);
+    const each = pk.price_cents + extras * pk.qty;
+    return { units: pk.qty * count, quantity: count, unit_price_cents: each, total_cents: each * count,
+      pack_qty: pk.qty, pack_label: pk.label || `${pk.qty} ${p.unit}s`, choices, design };
+  }
+  if (count < p.min_qty) throw new Error(`${p.name} has a minimum of ${p.min_qty}.`);
+  const each = p.price_cents + extras;
+  return { units: count, quantity: count, unit_price_cents: each, total_cents: each * count,
+    pack_qty: null, pack_label: '', choices, design };
+}
+
+/** Only goodie bags count toward the "free delivery on 100+ bags" rule and per-bag shipping. */
+export function deliveryCents(s: Settings, method: 'local' | 'shipping', bags: number, subtotal: number): number {
+  if (method === 'local') {
+    const free = bags >= s.free_delivery_min_bags || (s.free_delivery_min_cents > 0 && subtotal >= s.free_delivery_min_cents);
+    return free ? 0 : s.local_delivery_fee_cents;
+  }
+  return s.shipping_base_cents + s.shipping_per_bag_cents * bags;
+}
+
+export function isLocalZip(s: Settings, zip: string): boolean {
+  const z = (zip || '').trim();
+  return /^\d{5}(-\d{4})?$/.test(z) && s.local_zip_prefixes.some((p) => z.startsWith(p));
+}

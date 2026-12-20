@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order received | The Vendorz</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E9DDBB">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23E8402A'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="success">
+<div id="site-header"></div>
+<main>
+  <section class="page-head" style="padding-bottom:80px">
+    <div class="wrap" style="max-width:760px">
+      <span class="chip"><span class="dot" style="background:var(--ok)"></span>Payment received</span>
+      <h1 class="disp">Thank you! <em class="hl mint">We're on it.</em></h1>
+      <p class="lede" style="margin-bottom:28px">Your order number is <b id="num">—</b>. A receipt is on its way to your email.</p>
+      <div class="card" style="display:grid;gap:12px;margin-bottom:28px">
+        <h2 class="disp" style="font-size:1.4rem">What happens next</h2>
+        <p class="muted">Ordered custom stickers or ribbon? We'll send you a proof by email or WhatsApp to approve before we print.</p>
+        <p class="muted">We'll reach out to confirm the delivery time. For shipped orders, we'll email you the tracking number.</p>
+        <p class="muted">Questions? Call or WhatsApp <a href="tel:+16467701541"><b>(646) 770-1541</b></a> and mention your order number.</p>
+      </div>
+      <a class="btn" href="index.html">Back to home</a>
+      <p id="demo-note" class="notice warn small" style="margin-top:28px" hidden>Preview mode: no payment was taken and no order was saved.</p>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/demo-data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  var p = new URLSearchParams(location.search);
+  document.getElementById('num').textContent = (p.get('order') || '').replace(/[^A-Z0-9-]/gi, '') || '—';
+  document.getElementById('demo-note').hidden = !window.VZ.DEMO;
+  window.VZ.cart.clear();
+</script>
+</body>
+</html>

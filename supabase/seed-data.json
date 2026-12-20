@@ -1,0 +1,313 @@
+{
+  "_note": "Starting catalog. ALL PRICES ARE PLACEHOLDERS — set real prices in the admin page before going live.",
+  "seasons": [
+    {
+      "slug": "purim",
+      "name": "Purim",
+      "tagline": "Custom stickers & ribbons for your mishloach manot.",
+      "description": "Put your name, your logo, or one of our designs on every package. Custom stickers and ribbons, printed for you and delivered in Brooklyn or shipped anywhere in the US.",
+      "order_deadline": "2027-03-12",
+      "status": "open",
+      "is_featured": true,
+      "color": "pink",
+      "sort": 1,
+      "products": [
+        {
+          "name": "Custom Stickers",
+          "subtitle": "Your text, logo or our design",
+          "unit": "sticker",
+          "pricing": "packs",
+          "description": "Glossy custom stickers for mishloach manot, bags and boxes. We'll send you a proof before printing.",
+          "contents": [
+            "Your text, your logo, or one of our designs",
+            "Glossy, waterproof finish",
+            "Proof sent before printing"
+          ],
+          "packs": [
+            {
+              "qty": 50,
+              "label": "50 stickers",
+              "price_cents": 2500
+            },
+            {
+              "qty": 100,
+              "label": "100 stickers",
+              "price_cents": 4000
+            },
+            {
+              "qty": 250,
+              "label": "250 stickers",
+              "price_cents": 8500
+            }
+          ],
+          "option_groups": [
+            {
+              "key": "size",
+              "label": "Size & shape",
+              "choices": [
+                {
+                  "label": "2\" round",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "3\" round",
+                  "extra_cents": 10
+                },
+                {
+                  "label": "2\" × 3\" rectangle",
+                  "extra_cents": 5
+                }
+              ]
+            }
+          ],
+          "design_modes": [
+            "text",
+            "upload",
+            "template"
+          ],
+          "text_label": "Sticker text",
+          "text_max": 60,
+          "templates": [
+            {
+              "name": "Happy Purim crown",
+              "image_url": "assets/img/templates/crown.svg"
+            },
+            {
+              "name": "Purim Sameach mask",
+              "image_url": "assets/img/templates/mask.svg"
+            },
+            {
+              "name": "A Freilichen Purim",
+              "image_url": "assets/img/templates/classic.svg"
+            }
+          ],
+          "requires_proof": true,
+          "price_cents": 0,
+          "min_qty": 1,
+          "badge": "New for Purim",
+          "image_url": "assets/img/product-stickers.svg",
+          "sort": 1
+        },
+        {
+          "name": "Custom Ribbon",
+          "subtitle": "Printed with your name",
+          "unit": "yard",
+          "pricing": "packs",
+          "description": "Satin ribbon printed with your message, sold by the roll. Tie it on any mishloach manot. Proof sent before printing.",
+          "contents": [
+            "Printed satin ribbon",
+            "Your text or logo",
+            "Proof sent before printing"
+          ],
+          "packs": [
+            {
+              "qty": 25,
+              "label": "25-yard roll",
+              "price_cents": 3000
+            },
+            {
+              "qty": 50,
+              "label": "50-yard roll",
+              "price_cents": 5000
+            },
+            {
+              "qty": 100,
+              "label": "100-yard roll",
+              "price_cents": 9000
+            }
+          ],
+          "option_groups": [
+            {
+              "key": "width",
+              "label": "Width",
+              "choices": [
+                {
+                  "label": "5/8\"",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "1\"",
+                  "extra_cents": 10
+                },
+                {
+                  "label": "1.5\"",
+                  "extra_cents": 20
+                }
+              ]
+            },
+            {
+              "key": "color",
+              "label": "Ribbon color",
+              "choices": [
+                {
+                  "label": "White",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Gold",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Silver",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Royal blue",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Navy",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Red",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Pink",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Purple",
+                  "extra_cents": 0
+                },
+                {
+                  "label": "Black",
+                  "extra_cents": 0
+                }
+              ]
+            }
+          ],
+          "design_modes": [
+            "text",
+            "upload"
+          ],
+          "text_label": "Ribbon text",
+          "text_max": 40,
+          "templates": [],
+          "requires_proof": true,
+          "price_cents": 0,
+          "min_qty": 1,
+          "badge": "",
+          "image_url": "assets/img/product-ribbon.svg",
+          "sort": 2
+        }
+      ]
+    },
+    {
+      "slug": "events",
+      "name": "Year-round events",
+      "tagline": "Bar mitzvahs, school events, camps and more.",
+      "description": "Goodie bags for any simcha or event, any time of year. Tell us the date and we'll have them there.",
+      "order_deadline": null,
+      "status": "open",
+      "is_featured": false,
+      "color": "mint",
+      "sort": 2,
+      "products": [
+        {
+          "name": "Event Goodie Bag",
+          "subtitle": "For simchas, schools and camps",
+          "description": "A full goodie bag sized for kids' events.",
+          "contents": [
+            "1 drink",
+            "2 snacks",
+            "2 brand-packaged candies",
+            "1 small prize",
+            "Drawstring bag"
+          ],
+          "price_cents": 1000,
+          "min_qty": 50,
+          "badge": "",
+          "image_url": "assets/img/photo-9041.jpg",
+          "sort": 1,
+          "unit": "bag"
+        },
+        {
+          "name": "Candy Bag",
+          "subtitle": "Premium candy mix",
+          "description": "A clear bag of premium candy. Great as a party favor or add-on.",
+          "contents": [
+            "Premium candy mix"
+          ],
+          "price_cents": 500,
+          "min_qty": 50,
+          "badge": "",
+          "image_url": "assets/img/photo-9048.jpg",
+          "sort": 2,
+          "unit": "bag"
+        }
+      ]
+    },
+    {
+      "slug": "simchat-torah",
+      "name": "Simchat Torah",
+      "tagline": "Goodie bags for every kid dancing with the Torah.",
+      "description": "Our original season. Peckalach, Classic and Deluxe bags packed for the whole shul.",
+      "order_deadline": null,
+      "status": "coming_soon",
+      "is_featured": false,
+      "color": "sun",
+      "sort": 3,
+      "products": [
+        {
+          "name": "Peckalach",
+          "subtitle": "The standard bag",
+          "description": "",
+          "contents": [
+            "1 snack",
+            "1 mini snack",
+            "1 drink",
+            "2 brand-packaged candies"
+          ],
+          "price_cents": 800,
+          "min_qty": 50,
+          "badge": "Standard",
+          "image_url": "assets/img/photo-9035.jpg",
+          "sort": 1,
+          "unit": "bag"
+        },
+        {
+          "name": "Classic",
+          "subtitle": "Goodie bag",
+          "description": "",
+          "contents": [
+            "1 specialty snack",
+            "2 snacks",
+            "2 mini snacks",
+            "1 drink",
+            "3 brand-packaged candies",
+            "1 specialty candy",
+            "Loose candy & 1 small prize"
+          ],
+          "price_cents": 2000,
+          "min_qty": 50,
+          "badge": "Most ordered",
+          "image_url": "assets/img/photo-9041.jpg",
+          "sort": 2,
+          "unit": "bag"
+        },
+        {
+          "name": "Deluxe",
+          "subtitle": "VIP top tier",
+          "description": "",
+          "contents": [
+            "2 specialty snacks",
+            "3 snacks & 3 mini snacks",
+            "1 drink",
+            "4 brand-packaged candies",
+            "2 specialty candies",
+            "1 small prize & 1 big prize",
+            "Custom logo drawstring bag"
+          ],
+          "price_cents": 3000,
+          "min_qty": 50,
+          "badge": "VIP",
+          "image_url": "assets/img/photo-1330.jpg",
+          "sort": 3,
+          "unit": "bag"
+        }
+      ]
+    }
+  ]
+}

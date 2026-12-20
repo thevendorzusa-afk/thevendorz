@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | The Vendorz</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E9DDBB">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23E8402A'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="checkout">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <a class="link small" href="shop.html">← Keep shopping</a>
+      <h1 class="disp">Checkout.</h1>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div id="empty" hidden class="card" style="text-align:center;margin-bottom:80px">
+      <h2 class="disp" style="font-size:1.8rem;margin-bottom:10px">Your order is empty.</h2>
+      <p class="muted" style="margin-bottom:18px">Pick some bags first, then come back here.</p>
+      <a class="btn" href="shop.html">Go to the shop</a>
+    </div>
+
+    <form class="checkout" id="checkout" novalidate hidden>
+      <div style="display:grid;gap:24px">
+        <div class="form-card">
+          <h2>1. Your order</h2>
+          <div id="lines" style="display:grid;gap:12px"></div>
+        </div>
+
+        <div class="form-card c-mint">
+          <h2>2. Delivery</h2>
+          <div class="choice" role="radiogroup" aria-label="Delivery method">
+            <label><input type="radio" name="method" value="local" checked><b>Local delivery</b><small id="local-note">Brooklyn. We drop off at your door.</small></label>
+            <label id="ship-opt"><input type="radio" name="method" value="shipping"><b>Shipping</b><small id="ship-note">Anywhere else in the US.</small></label>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="zip">Delivery ZIP code</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required><span class="field-err" id="zip-err" hidden></span></div>
+            <div class="field"><label for="needed_by">Needed by <span>(optional)</span></label><input id="needed_by" name="needed_by" type="date"></div>
+          </div>
+          <p class="small muted">You'll enter the full street address on the secure payment page.</p>
+        </div>
+
+        <div class="form-card c-pink">
+          <h2>3. Your details</h2>
+          <div class="grid2">
+            <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="organization">Shul / school / organization <span>(optional)</span></label><input id="organization" name="organization" autocomplete="organization"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+          </div>
+          <div class="field"><label for="notes">Notes <span>(optional — allergies, delivery instructions, anything else)</span></label><textarea id="notes" name="notes" maxlength="1000"></textarea></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="form-card">
+          <h2>Summary</h2>
+          <div class="totals" id="totals"></div>
+          <div class="notice err small" id="err" hidden role="alert"></div>
+          <p class="notice small" id="proof-note" hidden style="margin:0">Custom items: we'll send you a proof to approve before printing.</p>
+          <button class="btn pink block" type="submit" id="pay">Continue to payment</button>
+          <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure card payment by Stripe</div>
+        </div>
+      </aside>
+    </form>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/demo-data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/products.js"></script>
+<script>
+(function () {
+  var VZ = window.VZ, esc = VZ.esc, cat = null;
+  var form = document.getElementById('checkout');
+  var saved = {};
+  try { saved = JSON.parse(VZ.store.get('vz_customer') || '{}') || {}; } catch (e) {}
+  ['name', 'organization', 'email', 'phone', 'zip'].forEach(function (k) { if (saved[k]) form[k].value = saved[k]; });
+  if (saved.method && form.querySelector('[value="' + saved.method + '"]')) form.querySelector('[value="' + saved.method + '"]').checked = true;
+
+  function method() { return form.querySelector('[name=method]:checked').value; }
+
+  function render() {
+    var lines = VZ.cart.lines(cat);
+    document.getElementById('empty').hidden = lines.length > 0;
+    form.hidden = !lines.length;
+    if (!lines.length) return;
+    document.getElementById('lines').innerHTML = lines.map(VZ.lineHTML).join('');
+
+    var s = cat.settings;
+    var bags = VZ.cart.bags(lines);
+    var sub = lines.reduce(function (n, l) { return n + l.total; }, 0);
+    var m = method();
+    var del = VZ.deliveryCents(s, m, bags, sub);
+    var localFee = VZ.deliveryCents(s, 'local', bags, sub);
+    var need = s.free_delivery_min_bags - bags;
+    document.getElementById('local-note').textContent = localFee === 0 ? 'Brooklyn. Free for your order.'
+      : 'Brooklyn. ' + VZ.money(localFee) + (bags > 0 ? ', free at ' + s.free_delivery_min_bags + '+ bags.' : '.');
+    document.getElementById('ship-note').textContent = 'Anywhere else in the US. ' + VZ.money(VZ.deliveryCents(s, 'shipping', bags, sub)) + ' for this order.';
+    document.getElementById('proof-note').hidden = !lines.some(function (l) { return l.product.requires_proof; });
+    document.getElementById('ship-opt').hidden = !s.shipping_enabled;
+
+    var bad = lines.filter(function (l) { return l.error; });
+    document.getElementById('totals').innerHTML =
+      lines.map(function (l) { return '<div class="small"><span>' + (l.priced && l.priced.pack ? l.line.count + ' × ' + esc(l.priced.packLabel) + ' ' : l.line.count + ' × ') + esc(l.product.name) + '</span><span>' + VZ.money(l.total) + '</span></div>'; }).join('') +
+      '<div style="margin-top:6px"><span>Subtotal</span><span>' + VZ.money(sub) + '</span></div>' +
+      '<div><span>' + (m === 'local' ? 'Local delivery' : 'Shipping') + '</span><span>' + (del ? VZ.money(del) : 'Free') + '</span></div>' +
+      (m === 'local' && del > 0 && bags > 0 ? '<div class="small muted"><span>Add ' + need + ' more bags for free delivery</span></div>' : '') +
+      '<div class="grand"><span>Total</span><span>' + VZ.money(sub + del) + '</span></div>';
+    document.getElementById('pay').disabled = bad.length > 0;
+  }
+
+  function checkZip() {
+    var el = document.getElementById('zip-err'), z = form.zip.value.trim();
+    var msg = '';
+    if (z && !/^\d{5}(-\d{4})?$/.test(z)) msg = 'Enter a 5-digit ZIP code.';
+    else if (z && method() === 'local' && !VZ.isLocalZip(cat.settings, z)) msg = 'That ZIP is outside our local delivery area — choose Shipping.';
+    el.textContent = msg; el.hidden = !msg;
+    return !msg;
+  }
+
+  form.addEventListener('change', function (e) { if (e.target.name === 'method' || e.target.name === 'zip') { render(); checkZip(); } });
+  form.zip.addEventListener('input', function () { if (form.zip.value.trim().length >= 5) checkZip(); });
+  VZ.cart.onChange(function () { if (cat) render(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('err'); err.hidden = true;
+    var missing = ['name', 'email', 'phone', 'zip'].filter(function (k) { return !form[k].value.trim(); });
+    if (missing.length) { err.textContent = 'Please fill in: ' + missing.map(function (k) { return form[k].labels[0].firstChild.textContent.trim().toLowerCase(); }).join(', ') + '.'; err.hidden = false; form[missing[0]].focus(); return; }
+    if (!form.email.checkValidity()) { err.textContent = 'Please enter a valid email.'; err.hidden = false; form.email.focus(); return; }
+    if (!checkZip()) { form.zip.focus(); return; }
+
+    var payload = {
+      items: VZ.cart.lines(cat).map(function (l) { return { product_id: l.product.id, count: l.line.count, pack: l.line.pack, choices: l.line.choices || {}, design: l.line.design || null }; }),
+      delivery_method: method(),
+      customer: {
+        name: form.name.value, email: form.email.value, phone: form.phone.value, organization: form.organization.value,
+        zip: form.zip.value, needed_by: form.needed_by.value, notes: form.notes.value
+      }
+    };
+    VZ.store.set('vz_customer', JSON.stringify({ name: form.name.value, organization: form.organization.value, email: form.email.value, phone: form.phone.value, zip: form.zip.value, method: method() }));
+    var btn = document.getElementById('pay');
+    btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+    VZ.checkout(payload).then(function (r) {
+      location.href = r.url;
+    }).catch(function (x) {
+      err.textContent = x.message; err.hidden = false;
+      btn.disabled = false; btn.textContent = 'Continue to payment';
+    });
+  });
+
+  VZ.getCatalog().then(function (c) { cat = c; render(); if (form.zip.value) checkZip(); })
+    .catch(function () { document.getElementById('empty').hidden = false; });
+})();
+</script>
+</body>
+</html>

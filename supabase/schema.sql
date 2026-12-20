@@ -1,0 +1,218 @@
+-- The Vendorz: database setup
+-- Paste this whole file into Supabase → SQL Editor → New query → Run.
+-- Safe to run once on a fresh project.
+
+-- ─────────────────────────────────────────────────────────────
+-- Admins: people allowed into /admin (matched by login email)
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.admins (
+  email text primary key
+);
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.admins
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- ─────────────────────────────────────────────────────────────
+-- Settings (one row): delivery pricing and site-wide text
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.settings (
+  id int primary key default 1 check (id = 1),
+  local_delivery_fee_cents int not null default 2500,     -- local Brooklyn delivery under the free threshold
+  free_delivery_min_bags int not null default 100,        -- free local delivery at this many bags
+  free_delivery_min_cents int not null default 0,         -- ...or at this order subtotal (0 = off)
+  local_zip_prefixes text[] not null default '{112}',     -- ZIPs that count as local (112xx = Brooklyn)
+  shipping_base_cents int not null default 2500,          -- shipping outside Brooklyn: base per order
+  shipping_per_bag_cents int not null default 75,         -- plus this per goodie bag (stickers/ribbons ship at the base fee)
+  shipping_enabled boolean not null default true,
+  announcement text default '',                           -- scrolling banner text, separated by |
+  updated_at timestamptz not null default now()
+);
+insert into public.settings (id, announcement) values
+  (1, 'Custom Purim stickers and ribbons now taking orders|Your text, your logo, or our designs|Free local delivery in Brooklyn on 100+ bags|Shipping available outside Brooklyn')
+on conflict (id) do nothing;
+
+-- ─────────────────────────────────────────────────────────────
+-- Seasons: Purim, Simchat Torah, Year-round events, ...
+-- status: open (can order) | coming_soon (shown, can't order) | hidden
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.seasons (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  tagline text default '',
+  description text default '',
+  order_deadline date,
+  status text not null default 'hidden' check (status in ('open','coming_soon','hidden')),
+  is_featured boolean not null default false,             -- the one shown big on the homepage
+  color text not null default 'pink' check (color in ('pink','sun','mint','tomato','blue')),
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+-- only one featured season at a time
+create unique index if not exists one_featured_season on public.seasons (is_featured) where is_featured;
+
+-- ─────────────────────────────────────────────────────────────
+-- Products
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  season_id uuid not null references public.seasons(id) on delete cascade,
+  name text not null,
+  subtitle text default '',
+  description text default '',
+  contents text[] not null default '{}',                  -- bullet list of what's inside
+  unit text not null default 'bag',                       -- what one piece is called: bag, sticker, yard...
+  pricing text not null default 'per_unit' check (pricing in ('per_unit','packs')),
+  price_cents int not null default 0 check (price_cents >= 0),   -- per piece (pricing = per_unit)
+  min_qty int not null default 50 check (min_qty >= 1),          -- minimum pieces (pricing = per_unit)
+  packs jsonb not null default '[]',                     -- pricing = packs: [{"qty":50,"label":"50 stickers","price_cents":2500}]
+  option_groups jsonb not null default '[]',             -- [{"key":"size","label":"Size","choices":[{"label":"2\" round","extra_cents":0}]}]
+                                                         --   extra_cents = added per piece
+  design_modes text[] not null default '{}',             -- any of: text, upload, template  (empty = not customizable)
+  text_label text default 'Your text',
+  text_max int not null default 60,
+  templates jsonb not null default '[]',                 -- [{"name":"Crown","image_url":"..."}]
+  requires_proof boolean not null default false,         -- orders with this item get a proof step
+  badge text default '',                                  -- e.g. "Most ordered"
+  image_url text default '',
+  active boolean not null default true,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists products_season on public.products (season_id, sort);
+
+-- ─────────────────────────────────────────────────────────────
+-- Orders
+-- ─────────────────────────────────────────────────────────────
+create sequence if not exists public.order_number_seq start 1001;
+
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  order_number text unique not null default ('VZ-' || nextval('public.order_number_seq')),
+  status text not null default 'pending_payment' check (status in (
+    'pending_payment','paid','proof_sent','approved','packing','ready','out_for_delivery','shipped','delivered','cancelled','refunded')),
+  needs_proof boolean not null default false,
+  proof_url text default '',                              -- link to the proof you sent (optional)
+  customer_name text not null,
+  email text not null,
+  phone text default '',
+  organization text default '',
+  needed_by date,
+  notes text default '',
+  delivery_method text not null check (delivery_method in ('local','shipping')),
+  total_bags int not null default 0,
+  subtotal_cents int not null default 0,
+  delivery_cents int not null default 0,
+  total_cents int not null default 0,
+  amount_paid_cents int,
+  stripe_session_id text unique,
+  stripe_payment_intent text,
+  ship_name text default '',
+  ship_address jsonb,                                     -- {line1,line2,city,state,postal_code,country}
+  tracking_carrier text default '',
+  tracking_number text default '',
+  admin_notes text default '',
+  created_at timestamptz not null default now(),
+  paid_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+create index if not exists orders_created on public.orders (created_at desc);
+create index if not exists orders_status on public.orders (status);
+
+create table if not exists public.order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  product_name text not null,
+  season_name text default '',
+  unit text default 'bag',
+  unit_price_cents int not null,                          -- price of one piece, or one pack
+  quantity int not null check (quantity > 0),             -- number of pieces, or number of packs
+  pack_qty int,                                           -- pieces per pack (null = sold by the piece)
+  pack_label text default '',
+  total_units int not null default 0,                     -- pieces in total
+  choices jsonb not null default '{}',                    -- {"Size":"2\" round","Color":"Gold"}
+  design jsonb,                                           -- {"mode":"text","text":"..."} | {"mode":"upload","path":"..."} | {"mode":"template","template":"Crown","text":"..."}
+  line_total_cents int not null
+);
+create index if not exists order_items_order on public.order_items (order_id);
+
+create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists orders_touch on public.orders;
+create trigger orders_touch before update on public.orders for each row execute function public.touch_updated_at();
+drop trigger if exists settings_touch on public.settings;
+create trigger settings_touch before update on public.settings for each row execute function public.touch_updated_at();
+
+-- ─────────────────────────────────────────────────────────────
+-- Row level security
+--   Public (website visitors): read visible seasons, active products, settings.
+--   Admins: everything.
+--   Orders are written only by the server functions (service role), never by the browser.
+-- ─────────────────────────────────────────────────────────────
+alter table public.admins      enable row level security;
+alter table public.settings    enable row level security;
+alter table public.seasons     enable row level security;
+alter table public.products    enable row level security;
+alter table public.orders      enable row level security;
+alter table public.order_items enable row level security;
+
+drop policy if exists "admins read self" on public.admins;
+create policy "admins read self" on public.admins for select using (public.is_admin());
+
+drop policy if exists "settings public read" on public.settings;
+create policy "settings public read" on public.settings for select using (true);
+drop policy if exists "settings admin write" on public.settings;
+create policy "settings admin write" on public.settings for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "seasons public read" on public.seasons;
+create policy "seasons public read" on public.seasons for select using (status <> 'hidden' or public.is_admin());
+drop policy if exists "seasons admin write" on public.seasons;
+create policy "seasons admin write" on public.seasons for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "products public read" on public.products;
+create policy "products public read" on public.products for select using (
+  public.is_admin() or (active and exists (
+    select 1 from public.seasons s where s.id = season_id and s.status <> 'hidden')));
+drop policy if exists "products admin write" on public.products;
+create policy "products admin write" on public.products for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "orders admin all" on public.orders;
+create policy "orders admin all" on public.orders for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "order_items admin all" on public.order_items;
+create policy "order_items admin all" on public.order_items for all using (public.is_admin()) with check (public.is_admin());
+
+-- ─────────────────────────────────────────────────────────────
+-- Product photo storage (public read, admin upload)
+-- ─────────────────────────────────────────────────────────────
+insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "product images admin upload" on storage.objects;
+create policy "product images admin upload" on storage.objects for insert
+  with check (bucket_id = 'product-images' and public.is_admin());
+drop policy if exists "product images admin update" on storage.objects;
+create policy "product images admin update" on storage.objects for update
+  using (bucket_id = 'product-images' and public.is_admin());
+drop policy if exists "product images admin delete" on storage.objects;
+create policy "product images admin delete" on storage.objects for delete
+  using (bucket_id = 'product-images' and public.is_admin());
+
+-- ─────────────────────────────────────────────────────────────
+-- Customer artwork (private). Uploaded by the upload-artwork function; only admins can view.
+-- ─────────────────────────────────────────────────────────────
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('customer-artwork', 'customer-artwork', false, 10485760,
+        array['image/png','image/jpeg','image/webp','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+
+drop policy if exists "artwork admin read" on storage.objects;
+create policy "artwork admin read" on storage.objects for select
+  using (bucket_id = 'customer-artwork' and public.is_admin());

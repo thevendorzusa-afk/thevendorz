@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop | The Vendorz</title>
+<meta name="description" content="Order goodie bags and mishloach manot online from The Vendorz. Free local delivery in Brooklyn on 100+ bags, shipping available.">
+<meta name="theme-color" content="#E9DDBB">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23E8402A'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <span class="eyebrow">Shop</span>
+      <h1 class="disp">Build your <em class="hl pink">order.</em></h1>
+      <p class="lede">Pick a season, choose what you need, then check out. Custom pieces are proofed with you before printing. Delivered in Brooklyn or shipped.</p>
+    </div>
+  </section>
+
+  <section style="padding-bottom:100px">
+    <div class="wrap">
+      <div id="notices"></div>
+      <div class="tabs" role="tablist" id="tabs" aria-label="Seasons"></div>
+      <div id="season-banner"></div>
+      <div class="products" id="products"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="cart-bar" id="cart-bar">
+  <div><b id="bar-total">$0</b> <span id="bar-bags" class="small" style="opacity:.75"></span></div>
+  <button class="btn small" type="button" data-open-cart>View order</button>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/demo-data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/products.js"></script>
+<script>
+(function () {
+  var VZ = window.VZ, esc = VZ.esc, cat = null, current = null;
+  var params = new URLSearchParams(location.search);
+  if (params.get('cancelled')) {
+    document.getElementById('notices').innerHTML = '<div class="notice warn">Checkout was cancelled — nothing was charged. Your order is still saved below.</div>';
+  }
+
+  function render(slug) {
+    var s = cat.seasons.filter(function (x) { return x.slug === slug; })[0] || cat.featured || cat.seasons[0];
+    if (!s) { document.getElementById('products').innerHTML = '<p class="muted">No products are available right now.</p>'; return; }
+    current = s;
+    document.getElementById('tabs').innerHTML = cat.seasons.map(function (x) {
+      return '<a class="tab c-' + esc(x.color) + '" role="tab" aria-selected="' + (x === s) + '" href="?season=' + encodeURIComponent(x.slug) + '" data-slug="' + esc(x.slug) + '">' +
+        esc(x.name) + (x.orderable ? '' : ' <small>' + (x.closed ? 'closed' : 'soon') + '</small>') + '</a>';
+    }).join('');
+    var meta = [];
+    if (s.orderable && s.order_deadline) meta.push('<span class="pill">Order by ' + VZ.fmtDate(s.order_deadline, { month: 'long', day: 'numeric' }) + '</span>');
+    if (!s.orderable) meta.push('<span class="pill">' + (s.closed ? 'Orders closed' : 'Opens soon') + '</span>');
+    document.getElementById('season-banner').innerHTML =
+      '<div class="season-banner c-' + esc(s.color) + '"><div><h2>' + esc(s.name) + '</h2><p>' + esc(s.description || s.tagline) + '</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + meta.join('') + '</div></div>';
+    document.getElementById('products').innerHTML = s.products.length
+      ? s.products.map(function (p) { return VZ.productCard(p, s); }).join('')
+      : '<p class="muted">Products for this season are coming soon.</p>';
+    VZ.reveal(document.getElementById('products'));
+  }
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-slug]'); if (!a) return;
+    e.preventDefault();
+    history.replaceState(null, '', '?season=' + encodeURIComponent(a.dataset.slug));
+    render(a.dataset.slug);
+  });
+
+  function updateBar() {
+    if (!cat) return;
+    var lines = VZ.cart.lines(cat);
+    var sub = lines.reduce(function (n, l) { return n + l.total; }, 0);
+    document.getElementById('bar-total').textContent = VZ.money(sub);
+    document.getElementById('bar-bags').textContent = lines.length + (lines.length === 1 ? ' item' : ' items');
+    document.getElementById('cart-bar').classList.toggle('show', lines.length > 0);
+  }
+  VZ.cart.onChange(function () {
+    updateBar();
+    // keep the "Add/Update" labels and quantities in sync after edits in the drawer
+    document.querySelectorAll('.buy[data-buy]').forEach(function (b) {
+      var l = VZ.cart.find(b.dataset.buy);
+      b.querySelector('[data-add]').textContent = l ? 'Update order' : 'Add to order';
+      if (l) b.querySelector('input').value = l.count;
+    });
+  });
+
+  VZ.getCatalog().then(function (c) { cat = c; render(params.get('season')); updateBar(); })
+    .catch(function (e) {
+      console.error(e);
+      document.getElementById('products').innerHTML = '<div class="notice err">We couldn\'t load products right now. Please refresh, or call us at (646) 770-1541.</div>';
+    });
+})();
+</script>
+</body>
+</html>

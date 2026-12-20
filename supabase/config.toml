@@ -1,0 +1,10 @@
+# Used by `supabase functions deploy`.
+# Neither function needs a logged-in user: checkout is public, and Stripe signs the webhook itself.
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.upload-artwork]
+verify_jwt = false

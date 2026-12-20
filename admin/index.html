@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | The Vendorz</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E1712">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%231E1712'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+<header class="a-top">
+  <a class="brand" href="../index.html" target="_blank" rel="noopener" title="Open the website"><i>V</i>Vendorz Admin</a>
+  <nav class="a-tabs" role="tablist" id="a-tabs" hidden>
+    <button role="tab" data-tab="orders" aria-selected="true">Orders <span class="cnt" id="cnt-new"></span></button>
+    <button role="tab" data-tab="catalog" aria-selected="false">Seasons &amp; products</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Delivery &amp; site</button>
+  </nav>
+  <div class="a-user" id="a-user"></div>
+</header>
+
+<main class="a-main">
+  <div id="demo-banner" class="notice warn small" hidden>
+    <b>Preview mode.</b> No database is connected, so this shows sample orders and changes aren't saved. Once Supabase is set up (see SETUP.md), this page shows your real orders.
+  </div>
+
+  <!-- LOGIN -->
+  <section id="login" hidden>
+    <form class="form-card a-login" id="login-form">
+      <h2>Sign in</h2>
+      <p class="muted small">Enter your admin email. We'll email you a sign-in link.</p>
+      <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
+      <button class="btn pink" type="submit">Email me a sign-in link</button>
+      <p class="small" id="login-msg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="tab-orders" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="a-bar">
+      <div class="seg" id="order-filter" role="group" aria-label="Filter orders">
+        <button data-f="todo" aria-pressed="true">To do</button>
+        <button data-f="paid">New</button>
+        <button data-f="proofs">Waiting on proof</button>
+        <button data-f="packing">In production</button>
+        <button data-f="sent">Out / shipped</button>
+        <button data-f="done">Delivered</button>
+        <button data-f="unpaid">Unpaid / cancelled</button>
+        <button data-f="all">All</button>
+      </div>
+      <input class="input a-search" id="order-search" type="search" placeholder="Search name, shul, order #, email…">
+      <button class="btn white small" id="export">Export CSV</button>
+      <button class="btn white small" id="refresh" title="Reload orders">↻</button>
+    </div>
+    <div class="a-table-wrap">
+      <table class="a-table" id="orders-table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Delivery</th><th>Needed by</th><th class="r">Total</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="orders-empty" hidden>No orders here.</div>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="tab-catalog" hidden>
+    <div class="a-bar">
+      <p class="muted small" style="flex:1">Only one season can be <b>featured</b> on the homepage. <b>Open</b> = customers can order. <b>Coming soon</b> = shown but can't order. <b>Hidden</b> = not on the site.</p>
+      <button class="btn small" id="add-season">+ New season</button>
+    </div>
+    <div id="catalog"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" hidden>
+    <form class="form-card a-settings" id="settings-form">
+      <h2>Local delivery (Brooklyn)</h2>
+      <div class="grid2">
+        <div class="field"><label for="s-local-fee">Delivery fee ($)</label><input id="s-local-fee" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label for="s-free-min">Free delivery at (goodie bags)</label><input id="s-free-min" type="number" min="0" required></div>
+      </div>
+      <div class="field"><label for="s-free-cents">…or free when the order total reaches ($) <span>(0 = off. Useful for sticker/ribbon orders, which have no bags)</span></label><input id="s-free-cents" type="number" min="0" step="0.01" required></div>
+      <div class="field"><label for="s-zips">Local ZIP codes <span>(prefixes, comma separated. "112" covers all of Brooklyn)</span></label><input id="s-zips" required></div>
+      <h2>Shipping (outside Brooklyn)</h2>
+      <label class="check"><input type="checkbox" id="s-ship-on"> Offer shipping</label>
+      <div class="grid2">
+        <div class="field"><label for="s-ship-base">Base fee per order ($)</label><input id="s-ship-base" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label for="s-ship-bag">Plus per goodie bag ($)</label><input id="s-ship-bag" type="number" step="0.01" min="0" required></div>
+      </div>
+      <p class="small muted" id="ship-example"></p>
+      <h2>Top banner</h2>
+      <div class="field"><label for="s-ann">Scrolling messages <span>(one per line)</span></label><textarea id="s-ann" rows="4"></textarea></div>
+      <div><button class="btn pink" type="submit">Save settings</button> <span class="small" id="settings-msg" role="status"></span></div>
+    </form>
+  </section>
+</main>
+
+<!-- order detail / editor drawer -->
+<div class="drawer-back" id="a-back"></div>
+<aside class="drawer a-drawer" id="a-drawer" role="dialog" aria-modal="true" aria-labelledby="a-drawer-title" aria-hidden="true">
+  <header><h2 id="a-drawer-title"></h2><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></header>
+  <div class="items" id="a-drawer-body"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/demo-data.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
