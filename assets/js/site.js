@@ -47,7 +47,7 @@
             '<li><a href="mailto:' + esc(cfg.EMAIL) + '">' + esc(cfg.EMAIL) + '</a></li>' +
             '<li><a href="https://instagram.com/' + esc(cfg.INSTAGRAM) + '" target="_blank" rel="noopener">@' + esc(cfg.INSTAGRAM) + '</a></li></ul></div>' +
         '</div>' +
-        '<small>© ' + new Date().getFullYear() + ' The Vendorz. Brooklyn, NY.</small>' +
+        '<small>© ' + new Date().getFullYear() + ' The Vendorz. Brooklyn, NY. · <a href="' + (location.pathname.indexOf('/admin/') > -1 ? '' : '') + 'admin/" rel="nofollow" style="color:inherit">Admin</a></small>' +
       '</div></footer>';
   }
 

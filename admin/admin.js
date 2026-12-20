@@ -739,7 +739,7 @@
   function start(user) {
     $('#login').hidden = true; $('#a-tabs').hidden = false;
     $('#a-user').innerHTML = '<span>' + esc(user.email) + '</span><button type="button" id="signout">Sign out</button>';
-    $('#signout').addEventListener('click', function () { api.signOut(); });
+    $('#signout').addEventListener('click', function () { try { localStorage.removeItem('vz_admin_ok'); } catch (e) {} if (VZ.DEMO) location.reload(); else api.signOut(); });
     var tab = (location.hash || '#orders').slice(1);
     showTab(['orders', 'catalog', 'settings'].indexOf(tab) >= 0 ? tab : 'orders');
     loadOrders();
@@ -756,15 +756,31 @@
       .catch(function (err) { m.textContent = 'Could not send: ' + err.message; m.style.color = 'var(--err)'; });
   });
 
-  // Before the database is connected the live admin only opens as a preview with sample orders (thevendorz.com/admin/?preview=1)
-  if (VZ.DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname) && !/[?&]preview=1\b/.test(location.search)) {
-    $('.a-main').innerHTML = '<div class="form-card a-login"><h2>Admin not set up yet</h2><p class="muted">Your real orders will show here once the database is connected (see SETUP.md). Until then you can <a href="?preview=1">open the admin with sample orders</a> to try it out, including previewing and printing sticker sheets.</p></div>';
+  // Simple code lock in front of the admin. This only keeps casual visitors out: the real protection
+  // for orders is the Supabase email sign-in (once connected), which the database enforces.
+  // To change the code: put the SHA-256 of "vendorz-admin:<new code>" here.
+  var CODE_HASH = '655cd2dc8c46f37239ce2159526ab27294239dd35f631fbd2283f83312c2211a';
+  var unlocked = false;
+  try { unlocked = localStorage.getItem('vz_admin_ok') === CODE_HASH; } catch (e) {}
+  if (!unlocked) {
+    $('.a-main').innerHTML = '<form class="form-card a-login" id="code-form"><h2>Admin</h2><p class="muted">Enter the admin code.</p>' +
+      '<label class="field"><span>Code</span><input id="admin-code" type="password" inputmode="numeric" autocomplete="current-password" required autofocus></label>' +
+      '<button class="btn" type="submit">Open admin</button><p class="small" id="code-msg" role="alert" style="margin-top:10px"></p></form>';
+    $('#code-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = 'vendorz-admin:' + $('#admin-code').value.trim();
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (buf) {
+        var h = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        if (h === CODE_HASH) { try { localStorage.setItem('vz_admin_ok', h); } catch (er) {} location.reload(); }
+        else { var m = $('#code-msg'); m.textContent = 'That code is not right.'; m.style.color = 'var(--err)'; $('#admin-code').select(); }
+      });
+    });
     return;
   }
   $('#demo-banner').hidden = !VZ.DEMO;
   api.session().then(function (u) {
     if (!u) return showLogin();
-    if (u.notAdmin) { $('#a-user').innerHTML = '<span>' + esc(u.email) + '</span><button type="button" id="signout">Sign out</button>'; $('#signout').onclick = function () { api.signOut(); }; return showLogin(u.email + ' is not on the admin list. Add it in Supabase (see SETUP.md).'); }
+    if (u.notAdmin) { $('#a-user').innerHTML = '<span>' + esc(u.email) + '</span><button type="button" id="signout">Sign out</button>'; $('#signout').onclick = function () { try { localStorage.removeItem('vz_admin_ok'); } catch (e) {} api.signOut(); }; return showLogin(u.email + ' is not on the admin list. Add it in Supabase (see SETUP.md).'); }
     start(u);
   }).catch(function (e) { showLogin('Could not connect: ' + e.message); });
 })();
