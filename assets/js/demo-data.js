@@ -42,7 +42,7 @@ window.VZ_DEMO = {
    "slug": "simchat-torah",
    "name": "Simchat Torah",
    "tagline": "Goodie bags for the kids on Simchat Torah",
-   "description": "Peckalach, Classic and Deluxe bags for the whole shul. Back next fall.",
+   "description": "Peckalach, Classic and Deluxe bags for the whole shul.",
    "order_deadline": null,
    "status": "coming_soon",
    "is_featured": false,
@@ -127,7 +127,7 @@ window.VZ_DEMO = {
    "price_cents": 0,
    "min_qty": 1,
    "badge": "New this year",
-   "image_url": "assets/img/product-stickers.svg",
+   "image_url": "assets/img/product-stickers.svg?v=2",
    "sort": 1
   },
   {
@@ -234,7 +234,7 @@ window.VZ_DEMO = {
    "price_cents": 0,
    "min_qty": 1,
    "badge": "",
-   "image_url": "assets/img/product-ribbon.svg",
+   "image_url": "assets/img/product-ribbon.svg?v=2",
    "sort": 2
   },
   {
