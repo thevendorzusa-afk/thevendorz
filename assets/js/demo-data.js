@@ -55,45 +55,16 @@ window.VZ_DEMO = {
    "id": "product-2",
    "season_id": "season-1",
    "active": true,
-   "unit": "sticker",
-   "pricing": "packs",
-   "packs": [
-    {
-     "qty": 50,
-     "label": "50 stickers",
-     "price_cents": 2500
-    },
-    {
-     "qty": 100,
-     "label": "100 stickers",
-     "price_cents": 4000
-    },
-    {
-     "qty": 250,
-     "label": "250 stickers",
-     "price_cents": 8500
-    }
-   ],
-   "option_groups": [
-    {
-     "key": "size",
-     "label": "Size & shape",
-     "choices": [
-      {
-       "label": "2\" round",
-       "extra_cents": 0
-      },
-      {
-       "label": "3\" round",
-       "extra_cents": 10
-      },
-      {
-       "label": "2\" × 3\" rectangle",
-       "extra_cents": 5
-      }
-     ]
-    }
-   ],
+   "unit": "sheet",
+   "pricing": "per_unit",
+   "deal": {
+    "qty": 4,
+    "price_cents": 2500
+   },
+   "unit_note": "12 stickers per sheet",
+   "price_visible": true,
+   "packs": [],
+   "option_groups": [],
    "design_modes": [
     "text",
     "upload",
@@ -117,16 +88,16 @@ window.VZ_DEMO = {
    ],
    "requires_proof": true,
    "name": "Custom Stickers",
-   "subtitle": "Printed with your text or logo",
-   "description": "For mishloach manot, bags and boxes. Type your text, send your logo, or pick one of our designs.",
+   "subtitle": "2\" round, 12 per sheet",
+   "description": "Round stickers for mishloach manot, bags and boxes. Type your text, send your logo, or pick one of our designs.",
    "contents": [
-    "2\" round, 3\" round, or 2\" × 3\" rectangle",
-    "Sold in packs of 50, 100 or 250",
+    "2\" round stickers, 12 on a sheet",
+    "$8 a sheet, or 4 sheets for $25",
     "We send a proof before printing"
    ],
-   "price_cents": 0,
+   "price_cents": 800,
    "min_qty": 1,
-   "badge": "New this year",
+   "badge": "Sale: 4 sheets for $25",
    "image_url": "assets/img/product-stickers.svg?v=2",
    "sort": 1
   },
@@ -136,6 +107,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "yard",
    "pricing": "packs",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [
     {
      "qty": 25,
@@ -243,6 +217,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "bag",
    "pricing": "per_unit",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [],
    "option_groups": [],
    "design_modes": [],
@@ -272,6 +249,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "bag",
    "pricing": "per_unit",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [],
    "option_groups": [],
    "design_modes": [],
@@ -297,6 +277,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "bag",
    "pricing": "per_unit",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [],
    "option_groups": [],
    "design_modes": [],
@@ -325,6 +308,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "bag",
    "pricing": "per_unit",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [],
    "option_groups": [],
    "design_modes": [],
@@ -356,6 +342,9 @@ window.VZ_DEMO = {
    "active": true,
    "unit": "bag",
    "pricing": "per_unit",
+   "deal": null,
+   "unit_note": "",
+   "price_visible": false,
    "packs": [],
    "option_groups": [],
    "design_modes": [],

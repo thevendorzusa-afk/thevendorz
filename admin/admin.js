@@ -38,10 +38,11 @@
         out.push('Customer logo' + (d.file_name ? ' (' + d.file_name + ')' : '') + (d.text ? ' + “' + d.text + '”' : ''));
         var f = d.fit;
         var tf = d.tfit;
-        if (tf && d.text) out.push('Text placement: ' + tf.color + ', size ' + Math.round(tf.s * 100) + '%, ' + Math.round(tf.x) + '% across, ' + Math.round(tf.y) + '% from center vertically');
+        if (tf && d.text) out.push('Text placement: ' + Math.round(tf.x) + '% across, ' + Math.round(tf.y) + '% from center vertically');
         if (f && (Math.round(f.s * 100) !== 100 || f.r || Math.round(f.x) || Math.round(f.y))) out.push('Logo placement: size ' + Math.round(f.s * 100) + '%, rotated ' + (f.r || 0) + '°, moved ' + Math.round(f.x || 0) + '% across, ' + Math.round(f.y || 0) + '% down');
       }
     }
+    if (d && d.tfit && d.text) out.push('Text style: font ' + (d.tfit.font || 'standard') + ', color ' + String(d.tfit.color) + ', size ' + Math.round((d.tfit.s || 1) * 100) + '%');
     return out;
   }
 
@@ -378,7 +379,7 @@
             (p.pricing === 'packs'
               ? '<span class="hide-sm"><b>' + (p.packs || []).map(function (pk) { return money(pk.price_cents); }).join(' / ') + '</b><span class="small muted">' + (p.packs || []).length + ' packs</span></span>' +
                 '<span class="hide-sm small muted">' + ((p.design_modes || []).length ? 'custom' : '') + (p.requires_proof ? ' · proof' : '') + '</span>'
-              : '<span class="hide-sm"><b>' + money(p.price_cents) + '</b><span class="small muted">/ ' + esc(p.unit || 'bag') + '</span></span>' +
+              : '<span class="hide-sm"><b>' + money(p.price_cents) + '</b><span class="small muted">/ ' + esc(p.unit || 'bag') + (p.deal ? ', ' + p.deal.qty + ' for ' + money(p.deal.price_cents) : '') + '</span></span>' +
                 '<span class="hide-sm small muted">min ' + p.min_qty + '</span>') +
             '<button class="btn white small" data-edit-product="' + esc(p.id) + '">Edit</button></div>';
         }).join('') : '<p class="small muted" style="padding:16px 18px">No products yet.</p>') +
@@ -431,7 +432,7 @@
 
   function editProduct(id, seasonId) {
     var base = { season_id: seasonId, name: '', subtitle: '', description: '', contents: [], unit: 'bag', pricing: 'per_unit', price_cents: 1000, min_qty: 50,
-      packs: [], option_groups: [], design_modes: [], text_label: 'Your text', text_max: 60, templates: [], requires_proof: false,
+      packs: [], option_groups: [], design_modes: [], text_label: 'Your text', text_max: 60, templates: [], requires_proof: false, deal: null, unit_note: '', price_visible: false,
       badge: '', image_url: '', active: true, sort: products.filter(function (x) { return x.season_id === seasonId; }).length + 1 };
     var p = Object.assign({}, base, JSON.parse(JSON.stringify(products.filter(function (x) { return x.id === id; })[0] || {})));
     var packs = (p.packs || []).slice(), templates = (p.templates || []).slice();
@@ -453,6 +454,10 @@
           '<div class="field"><label for="pr-pricing">Sold</label><select id="pr-pricing"><option value="per_unit"' + (p.pricing === 'per_unit' ? ' selected' : '') + '>By the piece, with a minimum</option><option value="packs"' + (p.pricing === 'packs' ? ' selected' : '') + '>In packs</option></select></div></div>' +
         '<div class="grid2" id="pr-unit-price"><div class="field"><label for="pr-price">Price per piece ($)</label><input id="pr-price" type="number" min="0" step="0.01" value="' + dollars(p.price_cents) + '"></div>' +
           '<div class="field"><label for="pr-min">Minimum order</label><input id="pr-min" type="number" min="1" value="' + p.min_qty + '"></div></div>' +
+        '<div class="grid2" id="pr-deal-row"><div class="field"><label for="pr-deal-qty">Multi-buy deal: how many <span>(optional, e.g. 4)</span></label><input id="pr-deal-qty" type="number" min="2" value="' + (p.deal && p.deal.qty ? p.deal.qty : '') + '"></div>' +
+          '<div class="field"><label for="pr-deal-price">…for this price ($) <span>(e.g. 25)</span></label><input id="pr-deal-price" type="number" min="0" step="0.01" value="' + (p.deal && p.deal.price_cents != null ? dollars(p.deal.price_cents) : '') + '"></div></div>' +
+        '<div class="field"><label for="pr-unit-note">Note next to the price <span>(optional, e.g. "12 stickers per sheet")</span></label><input id="pr-unit-note" value="' + esc(p.unit_note || '') + '"></div>' +
+        '<label class="check"><input type="checkbox" id="pr-price-vis"' + (p.price_visible ? ' checked' : '') + '> Show this price on the site even before online ordering opens</label>' +
         '<div id="pr-packs-wrap"><div id="pr-packs" style="display:grid;gap:8px"></div><button type="button" class="btn white small" id="pr-add-pack" style="margin-top:8px">+ Add pack</button></div>' +
 
         '<h3>Options</h3>' +
@@ -495,7 +500,7 @@
     }
     function sync() {
       var packsMode = $('#pr-pricing').value === 'packs';
-      $('#pr-unit-price').hidden = packsMode; $('#pr-packs-wrap').hidden = !packsMode;
+      $('#pr-unit-price').hidden = packsMode; $('#pr-packs-wrap').hidden = !packsMode; $('#pr-deal-row').hidden = packsMode;
       $('#pr-tpl-wrap').hidden = !$('[data-mode=template]').checked;
     }
     function readRows() {
@@ -573,6 +578,8 @@
         design_modes: modes, text_label: $('#pr-tlabel').value.trim() || 'Your text',
         text_max: Math.max(5, Math.min(300, parseInt($('#pr-tmax').value, 10) || 60)),
         templates: cleanTpls, requires_proof: $('#pr-proof').checked,
+        deal: (pricing === 'per_unit' && parseInt($('#pr-deal-qty').value, 10) > 1 && $('#pr-deal-price').value !== '') ? { qty: parseInt($('#pr-deal-qty').value, 10), price_cents: cents($('#pr-deal-price').value) } : null,
+        unit_note: $('#pr-unit-note').value.trim(), price_visible: $('#pr-price-vis').checked,
         badge: $('#pr-badge').value.trim(), sort: parseInt($('#pr-sort').value, 10) || 0, image_url: imageUrl || '', active: $('#pr-active').checked
       };
       if (id) row.id = id;

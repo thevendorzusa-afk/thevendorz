@@ -62,6 +62,7 @@
       ['packs', 'option_groups', 'templates'].forEach(function (k) { if (!Array.isArray(p[k])) p[k] = []; });
       if (!Array.isArray(p.design_modes)) p.design_modes = [];
       p.unit = p.unit || 'bag'; p.pricing = p.pricing || 'per_unit';
+      p.showPrice = ORDERING || !!p.price_visible;
       p.custom = p.pricing === 'packs' || p.option_groups.length > 0 || p.design_modes.length > 0;
       p.season = d.seasons.filter(function (s) { return s.id === p.season_id; })[0];
       d.productById[p.id] = p;
@@ -100,15 +101,16 @@
       return { units: pk.qty * count, quantity: count, each: each, total: each * count, pack: pk, packLabel: pk.label || pk.qty + ' ' + plural(p.unit, pk.qty), choices: choices, design: modes.length ? d : null };
     }
     if (count < p.min_qty) throw new Error('Minimum is ' + p.min_qty + '.');
-    var e2 = p.price_cents + extras;
-    return { units: count, quantity: count, each: e2, total: e2 * count, pack: null, packLabel: '', choices: choices, design: null };
+    var e2 = p.price_cents + extras, tot = e2 * count, dl = p.deal;
+    if (dl && dl.qty > 1) tot = Math.floor(count / dl.qty) * (dl.price_cents + extras * dl.qty) + (count % dl.qty) * e2;
+    return { units: count, quantity: count, each: e2, total: tot, saved: e2 * count - tot, pack: null, packLabel: '', choices: choices, design: modes.length ? d : null };
   }
   function fromPrice(p) {
     if (p.pricing === 'packs') {
       var ps = (p.packs || []).slice().sort(function (a, b) { return a.price_cents - b.price_cents; });
       return ps.length ? { cents: ps[0].price_cents, label: 'for ' + (ps[0].label || ps[0].qty + ' ' + plural(p.unit, ps[0].qty)) } : { cents: 0, label: '' };
     }
-    return { cents: p.price_cents, label: '/ ' + p.unit };
+    return { cents: p.price_cents, label: '/ ' + p.unit + (p.deal && p.deal.qty > 1 ? ' · ' + p.deal.qty + ' for ' + money(p.deal.price_cents) : '') };
   }
   function deliveryCents(s, method, bags, subtotal) {
     if (method === 'local') {

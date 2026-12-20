@@ -11,10 +11,10 @@
     var from = VZ.fromPrice(p), buy, priceRow;
     if (p.custom) {
       priceRow = '<div class="price-row"><span class="price">' + (p.pricing === 'packs' ? '<small>from</small> ' : '') + money(from.cents) + ' <small>' + esc(from.label) + '</small></span>' +
-        (p.requires_proof ? '<span class="min">Proof before printing</span>' : '') + '</div>';
+        (p.unit_note ? '<span class="min">' + esc(p.unit_note) + '</span>' : p.requires_proof ? '<span class="min">Proof before printing</span>' : '') + '</div>';
       buy = season.orderable ? '<a class="btn block" href="' + href + '">Personalize</a>' : null;
     } else {
-      priceRow = '<div class="price-row"><span class="price">' + money(p.price_cents) + ' <small>/ ' + esc(p.unit) + '</small></span><span class="min">Min ' + p.min_qty + '</span></div>';
+      priceRow = '<div class="price-row"><span class="price">' + money(p.price_cents) + ' <small>' + esc(from.label) + '</small></span><span class="min">' + (p.unit_note ? esc(p.unit_note) : 'Min ' + p.min_qty) + '</span></div>';
       if (season.orderable) {
         var inCart = VZ.cart.find(p.id);
         buy = '<div class="buy" data-buy="' + esc(p.id) + '">' +
@@ -36,7 +36,7 @@
         '<div><span class="sub">' + esc(p.subtitle || season.name) + '</span><h3><a href="' + href + '" style="text-decoration:none">' + esc(p.name) + '</a></h3></div>' +
         (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
         (p.contents && p.contents.length ? '<ul class="contents">' + p.contents.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-        (VZ.ORDERING ? priceRow : '') + buy +
+        (p.showPrice ? priceRow : '') + buy +
       '</div></article>';
   };
 

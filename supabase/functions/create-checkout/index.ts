@@ -110,10 +110,13 @@ Deno.serve(async (req) => {
     const bits = [l.priced.pack_label, ...Object.values(l.priced.choices)].filter(Boolean).join(' · ');
     const d = l.priced.design;
     const designNote = !d ? '' : d.mode === 'text' ? `Text: "${d.text}"` : d.mode === 'upload' ? 'Your uploaded logo' : `Design: ${d.template}`;
-    f.set(`line_items[${i}][quantity]`, String(l.priced.quantity));
+    // Multi-buy prices (e.g. 4 sheets for $25) don't divide evenly per piece, so send them as one line.
+    const even = l.priced.unit_price_cents * l.priced.quantity === l.priced.total_cents;
+    const qtyLabel = even ? '' : ` (${l.priced.quantity} ${l.p.unit}s)`;
+    f.set(`line_items[${i}][quantity]`, even ? String(l.priced.quantity) : '1');
     f.set(`line_items[${i}][price_data][currency]`, 'usd');
-    f.set(`line_items[${i}][price_data][unit_amount]`, String(l.priced.unit_price_cents));
-    f.set(`line_items[${i}][price_data][product_data][name]`, `${l.p.name}${bits ? ' — ' + bits : ''}`.slice(0, 250));
+    f.set(`line_items[${i}][price_data][unit_amount]`, String(even ? l.priced.unit_price_cents : l.priced.total_cents));
+    f.set(`line_items[${i}][price_data][product_data][name]`, `${l.p.name}${qtyLabel}${bits ? ' — ' + bits : ''}`.slice(0, 250));
     const desc = [l.season, designNote].filter(Boolean).join(' · ').slice(0, 500);
     if (desc) f.set(`line_items[${i}][price_data][product_data][description]`, desc);
   });

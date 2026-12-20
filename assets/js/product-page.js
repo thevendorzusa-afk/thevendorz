@@ -20,7 +20,7 @@
     if (!svgCache[url]) svgCache[url] = fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
     return svgCache[url];
   }
-  function personalize(svgText, text) {
+  function personalize(svgText, text, st) {
     var doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     var svg = doc.documentElement;
     if (!svg || svg.nodeName !== 'svg') return null;
@@ -31,7 +31,10 @@
         t.textContent = val || 'Your name here';
         var base = parseFloat(t.getAttribute('font-size')) || 22;
         var len = (val || 'Your name here').length;
-        if (len > 14) t.setAttribute('font-size', Math.max(11, base * 14 / len).toFixed(1));
+        var size = len > 14 ? Math.max(11, base * 14 / len) : base;
+        t.setAttribute('font-size', (size * (st ? st.s : 1)).toFixed(1));
+        if (st && st.font) t.setAttribute('font-family', "'" + st.font + "', sans-serif");
+        if (st && st.color) t.setAttribute('fill', st.color);
         if (!val) t.setAttribute('opacity', '.45');
       }
     });
@@ -54,7 +57,7 @@
       var w = choiceBy(/width/i);
       var h = /1\.5/.test(w) ? 96 : /^1"/.test(w) ? 72 : 52;
       var f = fit();
-      var label = d.mode === 'upload' ? (localImg ? '<img src="' + localImg + '" alt="" style="transform:scale(' + f.s + ') rotate(' + f.r + 'deg)">' : '') + (text ? '<span>' + esc(text) + '</span>' : (localImg ? '' : '<span>Your logo here</span>')) : '<span>' + esc(text || 'Your text here') + '</span>';
+      var label = d.mode === 'upload' ? (localImg ? '<img src="' + localImg + '" alt="" style="transform:scale(' + f.s + ') rotate(' + f.r + 'deg)">' : '') + (text ? '<span dir="auto" style="' + inlineStyle(1) + '">' + esc(text) + '</span>' : (localImg ? '' : '<span>Your logo here</span>')) : '<span dir="auto" style="' + inlineStyle(1) + '">' + esc(text || 'Your text here') + '</span>';
       stage.innerHTML = '<div class="pv-stage"><div class="pv-roll" style="--rb:' + bg + '"></div>' +
         '<div class="pv-band" style="background:' + bg + ';height:' + h + 'px;color:' + (DARK.indexOf(color) >= 0 ? '#fff' : '#1E1712') + '">' + label + label + label + '</div>' +
         '<p class="pv-cap">' + esc([w, choiceBy(/color/i)].filter(Boolean).join(' · ')) + ' ribbon. Rough preview; your proof shows the real layout.</p></div>';
@@ -69,7 +72,7 @@
         stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker-svg' + (rect ? ' rect' : '') + '"></div>' + cap + '</div>';
         fetchSvg(t.image_url).then(function (txt) {
           if (state._tok !== token) return;
-          var svg = txt && personalize(txt, text);
+          var svg = txt && personalize(txt, text, tfit());
           var box = stage.querySelector('.pv-sticker-svg');
           if (!box) return;
           if (svg) box.appendChild(svg); else box.innerHTML = '<img src="' + esc(t.image_url) + '" alt="">';
@@ -81,14 +84,14 @@
       stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2 has-logo' + (rect ? ' rect' : '') + '">' +
         '<div class="logo-frame" id="logo-frame" tabindex="0" role="application" aria-label="Your logo. Drag to move. Arrow keys move it, plus and minus resize it.">' +
         '<img id="logo-img" src="' + localImg + '" alt="Your logo" draggable="false"></div>' +
-        '<span class="pv-t logo-text" id="logo-text" tabindex="0" role="application" aria-label="Your text. Drag to move. Arrow keys move it, plus and minus resize it."' + (text ? '' : ' hidden') + '>' + esc(text) + '</span>' + '</div>' +
+        '<span class="pv-t logo-text" id="logo-text" dir="auto" tabindex="0" role="application" aria-label="Your text. Drag to move. Arrow keys move it, plus and minus resize it."' + (text ? '' : ' hidden') + '>' + esc(text) + '</span>' + '</div>' +
         '<p class="pv-cap">Drag the logo or the text to move it. Use the sliders, mouse wheel or two fingers to resize. Keep anything important inside the dashed line; the edge can get trimmed.</p></div>';
       applyFit();
       return;
     }
     var inner = d.mode === 'upload'
       ? '<span class="pv-ph">' + (d.file_name ? 'Preview not available for this file type. We\'ll place it for you on the proof.' : 'Your logo') + '</span>' + (text ? '<span class="pv-t small">' + esc(text) + '</span>' : '')
-      : '<span class="pv-t">' + esc(text || 'Your text here') + '</span>';
+      : '<span class="pv-t" dir="auto" style="' + inlineStyle(1) + ';font-size:calc(clamp(1.1rem,3vw,1.8rem) * ' + tfit().s + ')">' + esc(text || 'Your text here') + '</span>';
     stage.innerHTML = '<div class="pv-stage"><div class="pv-sticker2' + (rect ? ' rect' : '') + '">' + inner + '</div>' + cap + '</div>';
   }
 
@@ -108,15 +111,68 @@
     if (!state.design.fit) state.design.fit = { s: 1, x: 0, y: 0, r: 0 };
     return state.design.fit;
   }
+  var OLD = { dark: '#1E1712', white: '#ffffff', red: '#D8342A', gold: '#B8860B' };
   function tfit() {
-    if (!state.design.tfit) state.design.tfit = { s: 1, x: 0, y: 30, color: 'dark' };
-    return state.design.tfit;
+    if (!state.design) return { s: 1, x: 0, y: 30, color: '#1E1712', font: '' };
+    var t = state.design.tfit || (state.design.tfit = { s: 1, x: 0, y: 30, color: '#1E1712', font: '' });
+    if (OLD[t.color]) t.color = OLD[t.color];
+    if (!/^#[0-9a-f]{6}$/i.test(t.color || '')) t.color = '#1E1712';
+    if (typeof t.font !== 'string') t.font = '';
+    return t;
   }
-  var TCOLORS = { dark: '#1E1712', white: '#ffffff', red: '#D8342A', gold: '#B8860B' };
+  // colors like Canva's default palette; the color picker allows any other color
+  var PALETTE = ['#000000','#545454','#737373','#a6a6a6','#d9d9d9','#ffffff',
+    '#ff3131','#ff5757','#ff66c4','#cb6ce6','#8c52ff','#5e17eb',
+    '#0097b2','#0cc0df','#5ce1e6','#38b6ff','#5170ff','#004aad',
+    '#00bf63','#7ed957','#c1ff72','#ffde59','#ffbd59','#ff914d',
+    '#1E1712','#E8402A','#FFC931','#B8860B','#C9CCD3','#1D2B5C'];
+  var FONT_INFO = {};
+  (window.VZ_FONTS || []).forEach(function (f) { FONT_INFO[f[0]] = { c: f[1], h: f[2], b: f[3] }; });
+  var loadedFonts = {};
+  function loadFont(fam, previewText) {
+    if (!fam || !FONT_INFO[fam]) return;
+    var key = fam + (previewText ? '|p' : '');
+    if (loadedFonts[key] || loadedFonts[fam]) return;
+    loadedFonts[key] = 1;
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') +
+      (FONT_INFO[fam].b && !previewText ? ':wght@400;700' : '') + '&display=swap' + (previewText ? '&text=' + encodeURIComponent(previewText) : '');
+    if (!previewText) l.onload = function () { if (document.fonts) document.fonts.ready.then(function () { if (tfit().font === fam) refreshText(); }); };
+    document.head.appendChild(l);
+  }
+  function halo(hex) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+    var light = (r * 299 + g * 587 + b * 114) / 1000 > 150;
+    return light ? '0 0 3px rgba(0,0,0,.75),0 0 1px #000' : '0 0 4px #fff,0 0 2px #fff';
+  }
+  function inlineStyle(withHalo) {
+    var t = tfit();
+    if (t.font) loadFont(t.font);
+    return (t.font ? "font-family:'" + t.font.replace(/'/g, '') + "',sans-serif;" : '') + 'color:' + t.color + (withHalo ? ';text-shadow:' + halo(t.color) : '');
+  }
+  function refreshText() {
+    var lt = $('logo-text');
+    if (state.design && state.design.mode === 'upload' && lt) applyFit(); else renderStage();
+    var fb = $('font-btn'); if (fb) { fb.style.fontFamily = tfit().font ? "'" + tfit().font + "',sans-serif" : ''; }
+    hebrewWarn();
+    clearTimeout(refreshText._t); refreshText._t = setTimeout(renderBuy, 200);
+  }
+  function hebrewWarn() {
+    var w = $('heb-warn'); if (!w) return;
+    var t = tfit(), heb = /[\u0590-\u05FF]/.test((state.design && state.design.text) || '');
+    w.hidden = !(heb && t.font && FONT_INFO[t.font] && !FONT_INFO[t.font].h);
+  }
+  function styleText() {
+    var t = tfit(); if (!(state.design && (state.design.text || '').trim())) return '';
+    var bits = [];
+    if (t.font) bits.push('font ' + t.font);
+    if (t.color.toUpperCase() !== '#1E1712') bits.push('color ' + t.color.toUpperCase());
+    if (Math.round(t.s * 100) !== 100) bits.push('size ' + Math.round(t.s * 100) + '%');
+    return bits.join(', ');
+  }
   function tfitText() {
     var t = state.design && state.design.tfit; if (!t || !(state.design.text || '').trim()) return '';
-    var bits = ['color ' + t.color];
-    if (Math.round(t.s * 100) !== 100) bits.push('size ' + Math.round(t.s * 100) + '%');
+    var bits = [];
     bits.push(Math.abs(Math.round(t.y)) < 8 ? 'across the middle' : (t.y > 0 ? 'lower part' : 'upper part'));
     if (Math.round(t.x)) bits.push((t.x > 0 ? 'right ' : 'left ') + Math.abs(Math.round(t.x)) + '%');
     return bits.join(', ');
@@ -146,13 +202,16 @@
       var fb = frameBox();
       lt.style.fontSize = ((fb ? fb.width : 300) * 0.075 * t.s).toFixed(1) + 'px';
       lt.style.transform = 'translate(-50%,-50%)';
-      lt.style.color = TCOLORS[t.color] || TCOLORS.dark;
-      lt.style.textShadow = t.color === 'white' ? '0 0 3px rgba(0,0,0,.7),0 0 1px #000' : '0 0 4px #fff,0 0 2px #fff';
+      lt.style.color = t.color; lt.style.textShadow = halo(t.color);
+      lt.style.fontFamily = t.font ? "'" + t.font + "',sans-serif" : '';
+      if (t.font) loadFont(t.font);
     }
     var ts = $('tfit-s');
     if (ts && document.activeElement !== ts) ts.value = Math.round(t.s * 100);
     if ($('tfit-s-out')) $('tfit-s-out').textContent = Math.round(t.s * 100) + '%';
-    [].slice.call(document.querySelectorAll('[data-tcolor]')).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tcolor === t.color); });
+    [].slice.call(document.querySelectorAll('[data-hex]')).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hex.toLowerCase() === t.color.toLowerCase()); });
+    var hx = $('tcolor-hex'); if (hx && document.activeElement !== hx) hx.value = t.color.toUpperCase();
+    var pk = $('tcolor-pick'); if (pk && document.activeElement !== pk) pk.value = t.color.toLowerCase();
     var f = fit(), img = $('logo-img');
     if (img) { img.style.left = 'calc(50% + ' + f.x + '%)'; img.style.top = 'calc(50% + ' + f.y + '%)'; img.style.transform = 'translate(-50%,-50%) scale(' + f.s + ') rotate(' + f.r + 'deg)'; }
     if (isRibbon()) [].slice.call(document.querySelectorAll('.pv-band img')).forEach(function (im) { im.style.transform = 'scale(' + f.s + ') rotate(' + f.r + 'deg)'; });
@@ -251,11 +310,7 @@
               '<button type="button" class="btn white small" data-fit="reset">Reset</button>' +
             '</div>' +
             (isRibbon() ? '' :
-            '<div class="adj-sep"><b>Your text</b> <span class="small muted">Drag it on the sticker to place it.</span></div>' +
-            '<label class="adj-row"><span>Size</span><input type="range" id="tfit-s" min="40" max="300" step="1" value="' + Math.round(tfit().s * 100) + '"><output id="tfit-s-out">' + Math.round(tfit().s * 100) + '%</output></label>' +
-            '<div class="adj-row"><span>Color</span><div class="tcolors">' + Object.keys(TCOLORS).map(function (k) {
-              return '<button type="button" class="tcolor" data-tcolor="' + k + '" aria-pressed="' + (tfit().color === k) + '" aria-label="' + k + ' text" style="background:' + TCOLORS[k] + '"></button>';
-            }).join('') + '</div><span></span></div>' +
+            '<div class="adj-sep"><b>Text position</b> <span class="small muted">Drag the text on the sticker, or:</span></div>' +
             '<div class="adj-btns"><button type="button" class="btn white small" data-tpos="top">Top</button><button type="button" class="btn white small" data-tpos="middle">Middle</button><button type="button" class="btn white small" data-tpos="bottom">Bottom</button></div>') +
             '</div>';
         }
@@ -264,8 +319,29 @@
       html += '<div class="field"><label for="p-text">' + esc(label) + '</label>' +
         '<input id="p-text" maxlength="' + p.text_max + '" value="' + esc(d.text || '') + '" placeholder="' + (d.mode === 'template' ? 'e.g. The Cohen Family' : 'e.g. Purim Sameach from the Cohens') + '" autocomplete="off">' +
         '<span class="small muted"><span id="p-chars">' + (d.text || '').length + '</span> of ' + p.text_max + ' characters</span></div>';
+      var t = tfit();
+      html += '<div class="tstyle">' +
+        '<div class="adj-row wide"><span>Font</span><button type="button" class="font-btn" id="font-btn" aria-haspopup="listbox" aria-expanded="false" style="' + (t.font ? "font-family:'" + esc(t.font) + "',sans-serif" : '') + '">' + esc(t.font || 'Standard font') + '<span aria-hidden="true">▾</span></button></div>' +
+        '<div class="font-pop" id="font-pop" hidden>' +
+          '<input class="input" id="font-q" type="search" placeholder="Search ' + (window.VZ_FONTS || []).length + ' free fonts" autocomplete="off" aria-label="Search fonts">' +
+          '<div class="font-filters" role="group" aria-label="Font type">' +
+            [['popular', 'Popular'], ['hebrew', 'Hebrew'], ['h', 'Script'], ['r', 'Serif'], ['s', 'Sans'], ['d', 'Display'], ['all', 'All']].map(function (x, i) {
+              return '<button type="button" data-ff="' + x[0] + '" aria-pressed="' + (i === 0) + '">' + x[1] + '</button>';
+            }).join('') + '</div>' +
+          '<div class="font-list" id="font-list" role="listbox" aria-label="Fonts"></div>' +
+        '</div>' +
+        '<p class="small" id="heb-warn" hidden style="color:var(--err)">This font has no Hebrew letters. Pick one from the Hebrew list.</p>' +
+        '<label class="adj-row"><span>Size</span><input type="range" id="tfit-s" min="40" max="300" step="1" value="' + Math.round(t.s * 100) + '"><output id="tfit-s-out">' + Math.round(t.s * 100) + '%</output></label>' +
+        '<div class="adj-row wide"><span>Color</span><div class="swatches">' + PALETTE.map(function (c) {
+          return '<button type="button" class="swatch" data-hex="' + c + '" aria-pressed="' + (c.toLowerCase() === t.color.toLowerCase()) + '" aria-label="Color ' + c + '" style="background:' + c + '"></button>';
+        }).join('') +
+        '<label class="swatch custom" title="Any color"><input type="color" id="tcolor-pick" value="' + t.color.toLowerCase() + '" aria-label="Pick any color"><span aria-hidden="true">+</span></label>' +
+        '<input class="input hex" id="tcolor-hex" value="' + t.color.toUpperCase() + '" maxlength="7" aria-label="Color code" spellcheck="false">' +
+        '</div></div>' +
+      '</div>';
       if (d.mode === 'upload' && typeof adjust === 'string') html += adjust;
       $('design-body').innerHTML = html;
+      hebrewWarn();
     }
     // options
     if (p.option_groups.length) {
@@ -299,7 +375,8 @@
       }).join('') + '</div>' +
         '<div class="cnt-row"><span>How many ' + (p.unit === 'yard' ? 'rolls' : 'packs') + '?</span>' + stepper(state.count, 1) + '</div>';
     } else {
-      html = '<div class="cnt-row"><span>How many? <span class="muted">(minimum ' + p.min_qty + ')</span></span>' + stepper(state.count, p.min_qty) + '</div>';
+      html = '<div class="cnt-row"><span>How many ' + esc(VZ.plural(p.unit, 2)) + '?' + (p.min_qty > 1 ? ' <span class="muted">(minimum ' + p.min_qty + ')</span>' : '') + '</span>' + stepper(state.count, p.min_qty) + '</div>' +
+        (p.showPrice ? '<p class="qty-total" id="qty-total"></p>' : '');
     }
     $('qty-body').innerHTML = html;
   }
@@ -313,9 +390,11 @@
     if (d) {
       if (d.mode === 'template') lines.push('Design: ' + (d.template || '(not picked)') + (d.text ? ', name: "' + d.text + '"' : ''));
       if (d.mode === 'text') lines.push('Text: "' + (d.text || '') + '"');
+      var stt = styleText(); if (stt && d.mode !== 'upload') lines.push('Text style: ' + stt);
       if (d.mode === 'upload') {
         lines.push('My logo (I\'ll send the file here)' + (d.text ? ', plus text: "' + d.text + '"' : ''));
         var ft = fitText(); if (ft) lines.push('Logo placement: ' + ft);
+        var stu = styleText(); if (stu) lines.push('Text style: ' + stu);
         var tt = tfitText(); if (tt) lines.push('Text placement: ' + tt);
       }
     }
@@ -323,11 +402,29 @@
     if (p.pricing === 'packs') {
       var pk = p.packs[state.pack];
       lines.push('Quantity: ' + state.count + ' × ' + (pk ? pk.label || pk.qty : ''));
-    } else lines.push('Quantity: ' + state.count);
+    } else lines.push('Quantity: ' + state.count + ' ' + VZ.plural(p.unit, state.count) + (p.unit_note ? ' (' + p.unit_note + ')' : ''));
+    if (p.showPrice) { try { lines.push('Price: ' + money(VZ.priceLine(p, state).total)); } catch (e) {} }
     return lines;
   }
 
+  function tipHTML(pr) {
+    var d = p.deal; if (!d || d.qty < 2) return '';
+    var r = state.count % d.qty; if (!r) return '';
+    var need = d.qty - r, extra = d.price_cents - r * pr.each;
+    if (extra > pr.each || extra < 0) return '';
+    return '<br><span class="small">Add ' + need + ' more ' + esc(VZ.plural(p.unit, need)) + ' for just ' + money(extra) + ' more (' + d.qty + ' for ' + money(d.price_cents) + ').</span>';
+  }
+  function qtyTotal() {
+    var el = $('qty-total'); if (!el) return;
+    try {
+      var pr = VZ.priceLine(p, state);
+      el.innerHTML = '<b>' + money(pr.total) + '</b> for ' + pr.units + ' ' + esc(VZ.plural(p.unit, pr.units)) +
+        (pr.saved > 0 ? ' <span class="save">You save ' + money(pr.saved) + '</span>' : '') +
+        tipHTML(pr);
+    } catch (e) { el.textContent = ''; }
+  }
   function renderBuy() {
+    qtyTotal();
     var buy = $('buy');
     if (!season.orderable) {
       buy.innerHTML = '<p class="notice">' + esc(season.name) + ' is ' + (season.closed ? 'closed for this year' : 'not open yet') + '. <a href="contact.html">Contact us</a> and we\'ll let you know when it opens.</p>';
@@ -347,6 +444,51 @@
       (p.requires_proof ? '<p class="small muted">We send you a proof before we print.</p>' : '');
   }
 
+  // ── font picker ──
+  var ffilter = 'popular', fshown = 60;
+  function fontMatches() {
+    var q = ($('font-q') ? $('font-q').value : '').trim().toLowerCase();
+    var all = window.VZ_FONTS || [], list;
+    if (!q && ffilter === 'popular') list = (window.VZ_FONTS_POPULAR || []).map(function (n) { return [n]; });
+    else if (!q && ffilter === 'hebrew') list = (window.VZ_FONTS_HEBREW || []).map(function (n) { return [n]; }).concat(all.filter(function (f) { return f[2] && (window.VZ_FONTS_HEBREW || []).indexOf(f[0]) < 0; }));
+    else list = all.filter(function (f) {
+      if (q && f[0].toLowerCase().indexOf(q) < 0) return false;
+      if (ffilter === 'hebrew') return f[2];
+      if (/^[hrsd]$/.test(ffilter)) return f[1] === ffilter;
+      return true;
+    });
+    return list;
+  }
+  var previewObs = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
+    en.forEach(function (x) { if (x.isIntersecting) { loadFont(x.target.dataset.font, x.target.dataset.font); previewObs.unobserve(x.target); } });
+  }, { root: null, rootMargin: '100px' }) : null;
+  function renderFontList() {
+    var box = $('font-list'); if (!box) return;
+    var list = fontMatches(), cur = tfit().font;
+    var items = (ffilter === 'popular' || ffilter === 'hebrew') && !($('font-q').value.trim()) ? [['']].concat(list) : list;
+    box.innerHTML = items.slice(0, fshown).map(function (f) {
+      var n = f[0];
+      return '<button type="button" role="option" aria-selected="' + (n === cur) + '" data-font="' + esc(n) + '"' + (n ? ' style="font-family:\'' + esc(n) + '\',sans-serif"' : '') + '>' + esc(n || 'Standard font') +
+        (n && FONT_INFO[n] && FONT_INFO[n].h ? ' <small>עברית</small>' : '') + '</button>';
+    }).join('') + (items.length > fshown ? '<button type="button" class="more" data-more>Show more (' + (items.length - fshown) + ' left)</button>' : '') +
+      (!items.length ? '<p class="small muted" style="padding:10px">No fonts match.</p>' : '');
+    [].slice.call(box.querySelectorAll('[data-font]')).forEach(function (b) {
+      if (!b.dataset.font) return;
+      if (previewObs) previewObs.observe(b); else loadFont(b.dataset.font, b.dataset.font);
+    });
+  }
+  function toggleFontPop(open) {
+    var pop = $('font-pop'), btn = $('font-btn'); if (!pop) return;
+    open = open == null ? pop.hidden : open;
+    pop.hidden = !open; btn.setAttribute('aria-expanded', open);
+    if (open) { fshown = 60; $('font-q').value = ''; renderFontList(); $('font-q').focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var pop = $('font-pop');
+    if (pop && !pop.hidden && !e.target.closest('#font-pop') && !e.target.closest('#font-btn')) toggleFontPop(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('font-pop') && !$('font-pop').hidden) { toggleFontPop(false); $('font-btn').focus(); } });
+
   // ── events ──
   var panel = $('panel');
   panel.addEventListener('change', function (e) {
@@ -358,13 +500,28 @@
     if (t.id === 'p-count') { state.count = Math.max(+t.min || 1, parseInt(t.value, 10) || 1); t.value = state.count; renderBuy(); return; }
     if (t.id === 'up-file' && t.files[0]) pickFile(t.files[0]);
   });
+  function syncSwatches() {
+    var c = tfit().color.toLowerCase();
+    [].slice.call(document.querySelectorAll('[data-hex]')).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hex.toLowerCase() === c); });
+    var hx = $('tcolor-hex'); if (hx && document.activeElement !== hx) hx.value = c.toUpperCase();
+    var pk = $('tcolor-pick'); if (pk && document.activeElement !== pk) pk.value = c;
+  }
+  panel.addEventListener('change', function (e) {
+    if (e.target.id !== 'tcolor-hex') return;
+    var v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    if (/^#[0-9a-f]{6}$/i.test(v)) { tfit().color = v; refreshText(); syncSwatches(); } else e.target.value = tfit().color.toUpperCase();
+  });
   panel.addEventListener('input', function (e) {
     if (e.target.id === 'fit-s') { fit().s = +e.target.value / 100; applyFit(); return; }
     if (e.target.id === 'fit-r') { fit().r = +e.target.value; applyFit(); return; }
-    if (e.target.id === 'tfit-s') { tfit().s = +e.target.value / 100; applyFit(); return; }
+    if (e.target.id === 'tfit-s') { tfit().s = +e.target.value / 100; $('tfit-s-out').textContent = e.target.value + '%'; if ($('logo-text')) applyFit(); else refreshText(); return; }
+    if (e.target.id === 'tcolor-pick') { tfit().color = e.target.value; refreshText(); if ($('logo-text')) applyFit(); syncSwatches(); return; }
+    if (e.target.id === 'font-q') { fshown = 60; renderFontList(); return; }
     if (e.target.id !== 'p-text') return;
     state.design.text = e.target.value;
     $('p-chars').textContent = e.target.value.length;
+    hebrewWarn();
     var lt = $('logo-text');
     if (state.design.mode === 'upload' && lt && view === 'preview') {
       lt.textContent = e.target.value; lt.hidden = !e.target.value.trim(); applyFit(); return;
@@ -375,11 +532,21 @@
     var b = e.target.closest('[data-cnt]');
     if (b) {
       var inp = $('p-count'), min = +inp.min || 1, cur = parseInt(inp.value, 10) || min;
-      var step = p.pricing === 'packs' ? 1 : (cur >= 100 ? 10 : 5);
+      var step = p.pricing === 'packs' || p.min_qty < 10 ? 1 : (cur >= 100 ? 10 : 5);
       state.count = Math.max(min, cur + (+b.dataset.cnt) * step); inp.value = state.count; renderBuy();
     }
-    var tc = e.target.closest('[data-tcolor]');
-    if (tc) { tfit().color = tc.dataset.tcolor; applyFit(); return; }
+    var sw = e.target.closest('[data-hex]');
+    if (sw) { tfit().color = sw.dataset.hex; refreshText(); syncSwatches(); return; }
+    if (e.target.closest('#font-btn')) { toggleFontPop(); return; }
+    var ff = e.target.closest('[data-ff]');
+    if (ff) { ffilter = ff.dataset.ff; fshown = 60; $('font-q').value = ''; [].slice.call(document.querySelectorAll('[data-ff]')).forEach(function (b) { b.setAttribute('aria-pressed', b === ff); }); renderFontList(); return; }
+    if (e.target.closest('[data-more]')) { fshown += 60; renderFontList(); return; }
+    var fo = e.target.closest('[data-font]');
+    if (fo) {
+      var fam = fo.dataset.font; tfit().font = fam;
+      var fb = $('font-btn'); fb.firstChild.textContent = fam || 'Standard font';
+      toggleFontPop(false); fb.focus(); refreshText(); return;
+    }
     var tp = e.target.closest('[data-tpos]');
     if (tp) { var tt = tfit(); tt.x = 0; tt.y = { top: -30, middle: 0, bottom: 30 }[tp.dataset.tpos]; applyFit(); return; }
     var fb = e.target.closest('[data-fit]');
@@ -435,7 +602,8 @@
     $('p-season').textContent = season.name;
     $('p-name').textContent = p.name;
     var from = VZ.fromPrice(p);
-    $('p-price').textContent = VZ.ORDERING && from.cents ? (p.pricing === 'packs' ? 'From ' : '') + money(from.cents) + ' ' + from.label : '';
+    $('p-price').innerHTML = p.showPrice && from.cents ? esc((p.pricing === 'packs' ? 'From ' : '') + money(from.cents) + ' ' + from.label.replace(/^\/ /, 'a ')) +
+      (p.unit_note ? ' <span class="muted" style="font-weight:500">(' + esc(p.unit_note) + ')</span>' : '') : '';
     $('p-desc').textContent = p.description || p.subtitle || '';
     $('p-contents').innerHTML = (p.contents || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
     $('p-proof').textContent = p.requires_proof ? 'We send you a proof by email or WhatsApp, and print only after you approve it.' : '';

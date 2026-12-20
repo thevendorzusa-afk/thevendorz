@@ -96,7 +96,7 @@
     var packs = p.pricing === 'packs';
     var meta = packs
       ? (pr ? esc(pr.packLabel) + ' · ' + VZ.money(pr.each) + ' per pack' : '')
-      : VZ.money(pr ? pr.each : p.price_cents) + ' per ' + esc(p.unit) + ' · min ' + p.min_qty;
+      : VZ.money(pr ? pr.each : p.price_cents) + ' per ' + esc(p.unit) + (p.deal && p.deal.qty > 1 ? ' · ' + p.deal.qty + ' for ' + VZ.money(p.deal.price_cents) : '') + (p.min_qty > 1 ? ' · min ' + p.min_qty : '');
     var details = [];
     if (pr) Object.keys(pr.choices).forEach(function (k) { details.push(esc(k) + ': ' + esc(pr.choices[k])); });
     if (ln.design) details.push(esc(VZ.designText(ln.design)));
@@ -104,7 +104,7 @@
     return '<div class="line-item">' + img + '<div>' +
       '<h4>' + esc(p.name) + '</h4><div class="meta">' + meta + '</div>' +
       (details.length ? '<div class="meta">' + details.join('<br>') + '</div>' : '') +
-      '<div class="row"><div class="qty sm" data-key="' + esc(l.key) + '" data-min="' + min + '" data-step="' + (packs ? 1 : 5) + '">' +
+      '<div class="row"><div class="qty sm" data-key="' + esc(l.key) + '" data-min="' + min + '" data-step="' + (packs || p.min_qty < 10 ? 1 : 5) + '">' +
         '<button type="button" data-step="-1" aria-label="Fewer">−</button>' +
         '<input type="number" inputmode="numeric" min="' + min + '" value="' + ln.count + '" aria-label="' + (packs ? 'Packs of ' : 'Quantity of ') + esc(p.name) + '">' +
         '<button type="button" data-step="1" aria-label="More">+</button></div>' +

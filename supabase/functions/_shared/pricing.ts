@@ -12,7 +12,7 @@ export type Settings = {
 
 export type Product = {
   id: string; name: string; unit: string; pricing: 'per_unit' | 'packs';
-  price_cents: number; min_qty: number;
+  price_cents: number; min_qty: number; deal?: { qty: number; price_cents: number } | null;
   packs: { qty: number; label?: string; price_cents: number }[];
   option_groups: { key: string; label: string; choices: { label: string; extra_cents?: number }[] }[];
   design_modes: string[]; text_max: number; templates: { name: string }[]; requires_proof: boolean;
@@ -24,6 +24,18 @@ export type Priced = {
   units: number; quantity: number; unit_price_cents: number; total_cents: number;
   pack_qty: number | null; pack_label: string; choices: Record<string, string>; design: any;
 };
+
+const num = (v: unknown, lo: number, hi: number, def: number) => {
+  const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x * 100) / 100)) : def;
+};
+// Text style the customer chose: font (a Google Fonts family name), color (hex), size, and position (photo uploads).
+function textStyle(t: any) {
+  t = t || {};
+  const old: Record<string, string> = { dark: '#1E1712', white: '#FFFFFF', red: '#D8342A', gold: '#B8860B' };
+  const color = typeof t.color === 'string' && /^#[0-9a-f]{6}$/i.test(t.color) ? t.color.toUpperCase() : (old[t.color] || '#1E1712');
+  const font = typeof t.font === 'string' && /^[A-Za-z0-9 ]{1,60}$/.test(t.font) ? t.font : '';
+  return { font, color, s: num(t.s, 0.4, 3, 1), x: num(t.x, -45, 45, 0), y: num(t.y, -45, 45, 30) };
+}
 
 const ARTWORK_PATH = /^artwork\/[A-Za-z0-9/_-]+\.(png|jpe?g|webp|heic|heif|pdf)$/;
 
@@ -52,20 +64,16 @@ export function priceLine(p: Product, line: LineIn): Priced {
     if (!modes.includes(d.mode)) throw new Error(`Choose a design for ${p.name}.`);
     if (d.mode === 'text') {
       if (!text) throw new Error(`Enter the text for ${p.name}.`);
-      design = { mode: 'text', text };
+      design = { mode: 'text', text, tfit: textStyle(d.tfit) };
     } else if (d.mode === 'upload') {
       if (typeof d.path !== 'string' || !ARTWORK_PATH.test(d.path)) throw new Error(`Upload your logo for ${p.name}.`);
-      const n = (v: unknown, lo: number, hi: number, def: number) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x * 100) / 100)) : def; };
       const f = d.fit || {};
-      const fit = { s: n(f.s, 0.2, 4, 1), x: n(f.x, -60, 60, 0), y: n(f.y, -60, 60, 0), r: n(f.r, -180, 180, 0) };
-      const t = d.tfit || {};
-      const tfit = { s: n(t.s, 0.4, 3, 1), x: n(t.x, -45, 45, 0), y: n(t.y, -45, 45, 30),
-        color: ['dark', 'white', 'red', 'gold'].includes(t.color) ? t.color : 'dark' };
-      design = { mode: 'upload', path: d.path, file_name: String(d.file_name || '').slice(0, 120), text, fit, tfit };
+      const fit = { s: num(f.s, 0.2, 4, 1), x: num(f.x, -60, 60, 0), y: num(f.y, -60, 60, 0), r: num(f.r, -180, 180, 0) };
+      design = { mode: 'upload', path: d.path, file_name: String(d.file_name || '').slice(0, 120), text, fit, tfit: textStyle(d.tfit) };
     } else if (d.mode === 'template') {
       const t = (p.templates || []).find((x) => x.name === d.template);
       if (!t) throw new Error(`Pick a design for ${p.name}.`);
-      design = { mode: 'template', template: t.name, text };
+      design = { mode: 'template', template: t.name, text, tfit: textStyle(d.tfit) };
     }
   }
 
@@ -78,7 +86,13 @@ export function priceLine(p: Product, line: LineIn): Priced {
   }
   if (count < p.min_qty) throw new Error(`${p.name} has a minimum of ${p.min_qty}.`);
   const each = p.price_cents + extras;
-  return { units: count, quantity: count, unit_price_cents: each, total_cents: each * count,
+  let total = each * count;
+  const deal = p.deal;
+  if (deal && Number.isInteger(deal.qty) && deal.qty > 1 && Number.isInteger(deal.price_cents) && deal.price_cents >= 0) {
+    // e.g. 4 sheets for $25: full groups at the deal price, the rest at the single price
+    total = Math.floor(count / deal.qty) * (deal.price_cents + extras * deal.qty) + (count % deal.qty) * each;
+  }
+  return { units: count, quantity: count, unit_price_cents: Math.round(total / count), total_cents: total,
     pack_qty: null, pack_label: '', choices, design };
 }
 

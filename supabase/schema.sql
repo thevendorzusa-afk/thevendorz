@@ -72,6 +72,9 @@ create table if not exists public.products (
   pricing text not null default 'per_unit' check (pricing in ('per_unit','packs')),
   price_cents int not null default 0 check (price_cents >= 0),   -- per piece (pricing = per_unit)
   min_qty int not null default 50 check (min_qty >= 1),          -- minimum pieces (pricing = per_unit)
+  deal jsonb,                                            -- optional multi-buy price for per_unit: {"qty":4,"price_cents":2500}
+  unit_note text default '',                             -- e.g. "12 stickers per sheet"
+  price_visible boolean not null default false,          -- show the price even before online ordering opens
   packs jsonb not null default '[]',                     -- pricing = packs: [{"qty":50,"label":"50 stickers","price_cents":2500}]
   option_groups jsonb not null default '[]',             -- [{"key":"size","label":"Size","choices":[{"label":"2\" round","extra_cents":0}]}]
                                                          --   extra_cents = added per piece
