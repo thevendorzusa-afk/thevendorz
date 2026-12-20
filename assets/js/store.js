@@ -192,6 +192,10 @@
 
   // ── checkout ──
   function checkout(payload) {
+    // Safety: never fake a successful payment on the real website.
+    if (DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname)) {
+      return Promise.reject(new Error('Online payment is not switched on yet. Please call or WhatsApp (646) 770-1541 to place your order.'));
+    }
     if (DEMO) {
       return new Promise(function (res) {
         setTimeout(function () { res({ url: 'order-success.html?order=VZ-DEMO&demo=1', order_number: 'VZ-DEMO' }); }, 700);
