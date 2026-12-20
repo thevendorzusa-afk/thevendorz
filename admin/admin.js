@@ -52,7 +52,7 @@
   var api;
   if (VZ.DEMO) {
     var D = JSON.parse(JSON.stringify(window.VZ_DEMO));
-    var P = D.products.filter(function (x) { return x.pricing !== 'packs'; });
+    var P = D.products.filter(function (x) { return x.pricing !== 'packs' && !(x.design_modes || []).length; });
     var people = [
       ['Rivky Klein', 'Bnei Yosef', 'local', '11230', 'paid', 160],
       ['Moshe Gold', 'Ohel Torah', 'local', '11219', 'packing', 120],
@@ -66,11 +66,11 @@
     var now = Date.now();
     var sticker = D.products.filter(function (x) { return x.pricing === 'packs'; });
     D.orders = people.map(function (p, i) {
-      var prod = P[i % 5], qty = p[5], sub = prod.price_cents * qty;
+      var prod = P[i % P.length], qty = p[5], sub = prod.price_cents * qty;
       var del = VZ.deliveryCents(D.settings, p[2], qty);
       var created = new Date(now - (i * 26 + 3) * 3600e3).toISOString();
       return {
-        id: 'o' + i, order_number: 'VZ-' + (1012 - i), status: p[4], customer_name: p[0], organization: p[1],
+        id: 'o' + i, order_number: 'VZ-' + (1011 - i), status: p[4], customer_name: p[0], organization: p[1],
         email: p[0].split(' ')[0].toLowerCase() + '@example.com', phone: '(718) 555-01' + (10 + i),
         delivery_method: p[2], needed_by: new Date(now + (i * 3 - 2) * 86400e3).toISOString().slice(0, 10),
         notes: i === 0 ? 'Nut-free please. Deliver to the side door.' : '', total_bags: qty,
