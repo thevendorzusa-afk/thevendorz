@@ -45,7 +45,7 @@
       <div class="stat"><b>Custom</b>your text, logo or our designs</div>
       <div class="stat"><b>Free</b>local delivery on 100+ bags</div>
       <div class="stat"><b>Shipping</b>anywhere in the US</div>
-      <div class="stat"><b>Pay online</b>secure card checkout</div>
+      <div class="stat" id="stat-pay"><b>Pay online</b>secure card checkout</div>
     </div>
   </section>
 
@@ -125,7 +125,7 @@
       <div class="cta-band reveal">
         <div>
           <h2 class="disp" id="cta-title">Ready when you are.</h2>
-          <p>Order in a few minutes. Questions? Call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.</p>
+          <p id="cta-p">Order in a few minutes. Questions? Call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.</p>
         </div>
         <a class="btn" href="shop.html" id="cta-btn">Start your order</a>
       </div>
@@ -193,6 +193,10 @@
     document.getElementById('season-cards').innerHTML = cards.join('');
     if (!VZ.ORDERING) {
       document.getElementById('cta-title').textContent = 'Online ordering is coming soon.';
+      document.getElementById('cta-p').innerHTML = 'To order now, call or WhatsApp us at <a href="tel:+16467701541" style="color:var(--sun)">(646) 770-1541</a>.';
+      document.getElementById('stat-pay').innerHTML = '<b>Order now</b>by phone or WhatsApp';
+      document.getElementById('feat-desc').textContent = 'Online ordering opens soon. To order now, call or WhatsApp us at (646) 770-1541.';
+      document.getElementById('feat-title').textContent = f.name + ': ' + (f.tagline || '').replace(/\.$/, '').toLowerCase() + '.';
       document.getElementById('cta-btn').textContent = 'See what\'s coming';
     }
     VZ.reveal();
