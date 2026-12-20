@@ -756,8 +756,9 @@
       .catch(function (err) { m.textContent = 'Could not send: ' + err.message; m.style.color = 'var(--err)'; });
   });
 
-  if (VZ.DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname)) {
-    $('.a-main').innerHTML = '<div class="form-card a-login"><h2>Admin not set up yet</h2><p class="muted">Connect the database first (see SETUP.md). This page will then show your orders after you sign in.</p></div>';
+  // Before the database is connected the live admin only opens as a preview with sample orders (thevendorz.com/admin/?preview=1)
+  if (VZ.DEMO && /(^|\.)thevendorz\.com$/.test(location.hostname) && !/[?&]preview=1\b/.test(location.search)) {
+    $('.a-main').innerHTML = '<div class="form-card a-login"><h2>Admin not set up yet</h2><p class="muted">Your real orders will show here once the database is connected (see SETUP.md). Until then you can <a href="?preview=1">open the admin with sample orders</a> to try it out, including previewing and printing sticker sheets.</p></div>';
     return;
   }
   $('#demo-banner').hidden = !VZ.DEMO;

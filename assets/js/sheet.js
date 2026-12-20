@@ -10,7 +10,11 @@
     name: 'Koala / Avery 2.5" round, 12 per sheet',
     page: { w: 8.5, h: 11 }, d: 2.5,
     xs: [0.25, 3.0, 5.75],
-    ys: [0.4375, 2.979167, 5.520833, 8.0625]
+    ys: [0.4375, 2.979167, 5.520833, 8.0625],
+    // Bleed: the sticker's background and edge are printed past the cut line so a slightly
+    // off-center print or cut never leaves a white rim. 1/16" all round, but never past the
+    // halfway point to the next sticker (rows are only 1/24" apart on this sheet).
+    bleed: 0.0625
   };
 
   // fonts (Google Fonts), shared with the product page list in fonts.js
@@ -68,7 +72,7 @@
   }
   function personalize(svgText, text, st, bg) {
     var doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'), svg = doc.documentElement;
-    if (!svg || svg.nodeName !== 'svg') return '';
+    if (!svg || svg.nodeName !== 'svg') return { svg: '', edge: '' };
     [].slice.call(svg.querySelectorAll('script,foreignObject')).forEach(function (n) { n.remove(); });
     [].slice.call(svg.querySelectorAll('text')).forEach(function (t) {
       if (!/your name here/i.test(t.textContent)) return;
@@ -80,8 +84,15 @@
       t.setAttribute('fill', st.color);
     });
     if (bg) applyBgToSvg(svg, bg);
+    // The colour at the outside edge of the design (outer circle's stroke, or its fill) is used for the bleed
+    var oc = svg.querySelector('circle'), edge = '';
+    if (oc) {
+      var sw = parseFloat(oc.getAttribute('stroke-width') || '0'), stc = oc.getAttribute('stroke');
+      edge = stc && stc !== 'none' && sw > 0 ? stc : (oc.getAttribute('fill') || '');
+      if (/^url\(/.test(edge)) edge = bg ? bgCss(bg) : '';
+    }
     svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
-    return new XMLSerializer().serializeToString(svg);
+    return { svg: new XMLSerializer().serializeToString(svg), edge: /^(#[0-9a-f]{3,8}|[a-z]+|linear-gradient\([^"<>;]*\))$/i.test(edge) ? edge : '' };
   }
 
   // One sticker's inner HTML, drawn inside a box that is exactly the circle (any size; units scale with --d).
@@ -93,7 +104,9 @@
     if (d.mode === 'template') {
       var url = opts.templateUrl(d.template);
       return Promise.all([url ? fetchSvg(url) : '', waitFont]).then(function (r) {
-        return r[0] ? '<div class="vzs-svg">' + personalize(r[0], text, st, bgOf(d)) + '</div>' : '<div class="vzs-txt" style="' + fontCss + 'color:' + st.color + '">' + esc(text) + '</div>';
+        if (!r[0]) return '<div class="vzs-txt" style="' + fontCss + 'color:' + st.color + '">' + esc(text) + '</div>';
+        var out = personalize(r[0], text, st, bgOf(d));
+        return '<div class="vzs-svg" data-edge="' + esc(out.edge) + '">' + out.svg + '</div>';
       });
     }
     if (d.mode === 'upload') {
@@ -114,12 +127,26 @@
     opts = opts || {};
     var L = LAYOUT, off = opts.offset || { x: 0, y: 0 }, pages = Math.max(1, Math.min(100, opts.pages || 1));
     var inner = opts.onlyOutlines ? Promise.resolve('') : stickerHTML(design, opts);
-    var cellBg = !opts.onlyOutlines && design && design.mode !== 'template' ? bgCss(bgOf(design)) : '';
+    var ox = +off.x || 0, oy = +off.y || 0, b = opts.onlyOutlines ? 0 : L.bleed, f = function (n) { return +n.toFixed(4); };
+    // how far a sticker may bleed toward each side: up to b, never past half the gap to its neighbour (page edge = whole margin)
+    function room(list, i, edgeTotal) {
+      var before = i === 0 ? list[0] : (list[i] - (list[i - 1] + L.d)) / 2;
+      var after = i === list.length - 1 ? edgeTotal - (list[i] + L.d) : (list[i + 1] - (list[i] + L.d)) / 2;
+      return [Math.max(0, Math.min(b, before)), Math.max(0, Math.min(b, after))];
+    }
     return inner.then(function (sticker) {
       var cells = '';
-      L.ys.forEach(function (y) {
-        L.xs.forEach(function (x) {
-          cells += '<div class="vzs-cell' + (opts.outlines || opts.onlyOutlines ? ' outline' : '') + '" style="left:' + (x + (+off.x || 0)) + 'in;top:' + (y + (+off.y || 0)) + 'in;width:' + L.d + 'in;height:' + L.d + 'in' + (cellBg ? ';background:' + cellBg : '') + '">' + sticker + '</div>';
+      var m = /data-edge="([^"]*)"/.exec(sticker);
+      var backdrop = opts.onlyOutlines ? '' : design && design.mode === 'template' ? (m && m[1] ? m[1].replace(/&amp;/g, '&') : '#fff') : (bgCss(bgOf(design)) || '#fff');
+      L.ys.forEach(function (y, yi) {
+        var ry = room(L.ys, yi, L.page.h);
+        L.xs.forEach(function (x, xi) {
+          var rx = room(L.xs, xi, L.page.w);
+          var cell = '<div class="vzs-cell' + (b ? ' bled' : '') + (opts.outlines || opts.onlyOutlines ? ' outline' : '') + '" style="left:' + b + 'in;top:' + b + 'in;width:' + L.d + 'in;height:' + L.d + 'in">' + sticker + '</div>';
+          if (!b) { cells += cell.replace('left:0in;top:0in', 'left:' + f(x + ox) + 'in;top:' + f(y + oy) + 'in'); return; }
+          // clip box (the bleed limits) > bleed circle (backdrop colour) > the 2.5" sticker itself
+          cells += '<div class="vzs-clip" style="left:' + f(x + ox - rx[0]) + 'in;top:' + f(y + oy - ry[0]) + 'in;width:' + f(L.d + rx[0] + rx[1]) + 'in;height:' + f(L.d + ry[0] + ry[1]) + 'in">' +
+            '<div class="vzs-bleed" style="left:' + f(rx[0] - b) + 'in;top:' + f(ry[0] - b) + 'in;width:' + f(L.d + 2 * b) + 'in;height:' + f(L.d + 2 * b) + 'in;background:' + backdrop + '">' + cell + '</div></div>';
         });
       });
       var wm = opts.watermark ? '<div class="vzs-wm" aria-hidden="true">' + new Array(40).join('<span>' + esc(opts.watermark) + '</span>') + '</div>' : '';
