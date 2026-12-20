@@ -6,14 +6,13 @@
   function imgTag(u, alt) { return '<img src="' + esc(u) + '" alt="' + esc(alt || '') + '" loading="lazy">'; }
 
   VZ.productCard = function (p, season) {
-    var media = p.image_url ? imgTag(p.image_url, p.name) : '<div class="ph">' + esc(p.name) + '</div>';
+    var href = 'product.html?id=' + encodeURIComponent(p.id);
+    var media = '<a href="' + href + '" tabindex="-1" aria-hidden="true">' + (p.image_url ? imgTag(p.image_url, p.name) : '<div class="ph">' + esc(p.name) + '</div>') + '</a>';
     var from = VZ.fromPrice(p), buy, priceRow;
     if (p.custom) {
       priceRow = '<div class="price-row"><span class="price">' + (p.pricing === 'packs' ? '<small>from</small> ' : '') + money(from.cents) + ' <small>' + esc(from.label) + '</small></span>' +
         (p.requires_proof ? '<span class="min">Proof before printing</span>' : '') + '</div>';
-      buy = season.orderable
-        ? '<button class="btn pink block" type="button" data-customize="' + esc(p.id) + '">Choose options</button>'
-        : null;
+      buy = season.orderable ? '<a class="btn block" href="' + href + '">Personalize</a>' : null;
     } else {
       priceRow = '<div class="price-row"><span class="price">' + money(p.price_cents) + ' <small>/ ' + esc(p.unit) + '</small></span><span class="min">Min ' + p.min_qty + '</span></div>';
       if (season.orderable) {
@@ -27,14 +26,14 @@
           '<div class="field-err" data-err hidden></div>';
       }
     }
-    if (season.orderable && !VZ.ORDERING) buy = '<button class="btn block soon-btn" type="button" disabled>Online ordering coming soon</button>' +
+    if (season.orderable && !VZ.ORDERING && !p.custom) buy = '<button class="btn block soon-btn" type="button" disabled>Online ordering coming soon</button>' +
       '<p class="small muted" style="text-align:center">To order now, <a href="https://wa.me/16467701541" target="_blank" rel="noopener"><b>WhatsApp</b></a> or call (646) 770-1541</p>';
     if (!buy) buy = '<a class="btn white block" href="contact.html?interest=' + encodeURIComponent(season.name) + '">' +
       (season.closed ? 'Closed for this year. Contact us' : 'Back next season. Ask to be notified') + '</a>';
     return '<article class="product c-' + esc(season.color) + ' reveal">' +
       '<div class="media">' + media + (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') + '</div>' +
       '<div class="body">' +
-        '<div><span class="sub">' + esc(p.subtitle || season.name) + '</span><h3>' + esc(p.name) + '</h3></div>' +
+        '<div><span class="sub">' + esc(p.subtitle || season.name) + '</span><h3><a href="' + href + '" style="text-decoration:none">' + esc(p.name) + '</a></h3></div>' +
         (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
         (p.contents && p.contents.length ? '<ul class="contents">' + p.contents.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
         (VZ.ORDERING ? priceRow : '') + buy +
@@ -64,7 +63,7 @@
     var c = e.target.closest('[data-customize]');
     if (c) { openCustomizer(c.dataset.customize, null); return; }
     var ed = e.target.closest('[data-edit-line]');
-    if (ed) { var l = VZ.cart.find(ed.dataset.editLine); if (l) openCustomizer(l.product_id, l); }
+    if (ed) { location.href = 'product.html?key=' + encodeURIComponent(ed.dataset.editLine); }
   });
 
   // ── customizer ──

@@ -111,7 +111,7 @@
         '<b>' + VZ.money(l.total) + '</b></div>' +
       (l.error ? '<div class="field-err">' + esc(l.error) + '</div>' : '') +
       '<div class="row" style="justify-content:flex-start;gap:14px;margin-top:4px">' +
-        (p.custom && VZ.openCustomizer ? '<button class="link small" type="button" data-edit-line="' + esc(l.key) + '">Edit</button>' : '') +
+        (p.custom ? '<button class="link small" type="button" data-edit-line="' + esc(l.key) + '">Edit</button>' : '') +
         '<button class="link small" type="button" data-remove="' + esc(l.key) + '">Remove</button></div>' +
       '</div></div>';
   }

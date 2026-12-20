@@ -11,26 +11,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=9a2">
+<link rel="stylesheet" href="assets/css/site.css?v=9b1">
 </head>
 <body data-page="home">
 <div id="site-header"></div>
 
 <main>
-  <section class="home-hero">
-    <div class="wrap">
-      <div class="home-hero-text">
-        <p class="kicker" id="hero-kicker">Purim 2027</p>
-        <h1 id="hero-title">Custom stickers and ribbon for your mishloach manot</h1>
-        <p class="lede" id="hero-lede">Send us your family name or your shul's logo and we'll print it on stickers or ribbon. You get a proof to approve before we print anything.</p>
-        <div class="ctas">
-          <a class="btn" id="hero-cta" href="shop.html?season=purim">See sticker and ribbon options</a>
-          <a class="link" href="https://wa.me/16467701541">Or WhatsApp us</a>
-        </div>
+  <section class="wl-hero">
+    <img class="wl-hero-img" src="assets/img/photo-9380.jpg" alt="" fetchpriority="high">
+    <div class="wrap wl-hero-inner">
+      <p class="wl-kicker" id="hero-kicker">Purim 2027</p>
+      <h1 id="hero-title">Custom stickers and ribbon for your mishloach manot</h1>
+      <div class="wl-ctas">
+        <a class="btn wl-btn-a" id="hero-cta" href="shop.html?season=purim">See the options</a>
+        <a class="btn wl-btn-b" href="https://wa.me/16467701541">WhatsApp us</a>
       </div>
-      <figure class="home-hero-photo">
-        <img src="assets/img/photo-9380.jpg" alt="Clear treat bags with round printed stickers, lined up on a table" fetchpriority="high">
-      </figure>
+    </div>
+  </section>
+
+  <section class="wl-cats">
+    <div class="wrap">
+      <div class="wl-cat-grid">
+        <a class="wl-cat" href="product.html?id=" data-prod="Custom Stickers">
+          <span class="wl-cat-img"><img src="assets/img/photo-9380.jpg" alt="Treat bags with round printed stickers" loading="lazy" style="object-position:50% 30%"></span>
+          <span class="wl-cat-name">Custom stickers</span>
+        </a>
+        <a class="wl-cat" href="product.html?id=" data-prod="Custom Ribbon">
+          <span class="wl-cat-img wl-cat-ribbon"><img src="assets/img/product-ribbon.svg?v=2" alt="A roll of printed ribbon" loading="lazy"></span>
+          <span class="wl-cat-name">Custom ribbon</span>
+        </a>
+        <a class="wl-cat" href="shop.html?season=events">
+          <span class="wl-cat-img"><img src="assets/img/photo-1330.jpg" alt="Drawstring goodie bags printed with a shul's logo" loading="lazy"></span>
+          <span class="wl-cat-name">Goodie bags</span>
+        </a>
+      </div>
+      <p class="wl-all"><a class="btn white" href="shop.html">See everything we make</a></p>
+    </div>
+  </section>
+
+  <section class="wl-facts">
+    <div class="wrap wl-fact-grid">
+      <div><h3>You see a proof first</h3><p>We send it by email or WhatsApp. Nothing gets printed until you approve it.</p></div>
+      <div><h3>Brooklyn delivery</h3><p>We drop off at your door or your shul. Free on 100 or more goodie bags.</p></div>
+      <div><h3>Shipping in the US</h3><p>Outside Brooklyn, we ship your order to you.</p></div>
     </div>
   </section>
 
@@ -61,44 +84,24 @@
     </div></div>
   </section>
 
-  <section class="sec" id="photos">
-    <div class="wrap">
-      <h2 class="h2">From past orders</h2>
-      <div class="photo-grid">
-        <img src="assets/img/photo-1330.jpg" alt="Blue drawstring bags with a shul's logo printed on them, set out on tables" loading="lazy">
-        <img src="assets/img/photo-9043.jpg" alt="A Simchat Torah goodie bag with chips, candy and a drink" loading="lazy">
-        <img src="assets/img/photo-5750.jpg" alt="A box of packed drawstring bags in different colors" loading="lazy">
-        <img src="assets/img/photo-9048.jpg" alt="Candy sorted into bowls before packing" loading="lazy">
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="about">
-    <div class="wrap about">
+  <section class="wl-cta">
+    <div class="wrap wl-cta-inner">
       <div>
-        <h2 class="h2">About us</h2>
-        <p>We're The Vendorz, a small business in Brooklyn. We started out packing Simchat Torah bags for shuls, so the committee didn't have to stay up the night before stuffing hundreds of them.</p>
-        <p>This Purim we're adding custom stickers and ribbon. If you want something that isn't on the site, ask. We do custom orders.</p>
+        <h2>Ordering for Purim?</h2>
+        <p>Call or WhatsApp <a href="tel:+16467701541">(646) 770-1541</a>, or email <a href="mailto:thevendorzusa@gmail.com">thevendorzusa@gmail.com</a>.</p>
       </div>
-      <div class="contact-card">
-        <h3>Get in touch</h3>
-        <p><a href="tel:+16467701541">(646) 770-1541</a> <span class="muted">call or text</span></p>
-        <p><a href="https://wa.me/16467701541">WhatsApp</a></p>
-        <p><a href="mailto:thevendorzusa@gmail.com">thevendorzusa@gmail.com</a></p>
-        <p><a href="https://instagram.com/thevendorz">@thevendorz</a> on Instagram</p>
-        <a class="btn white small" href="contact.html">Ask for a custom quote</a>
-      </div>
+      <a class="btn wl-btn-a" href="contact.html">Contact us</a>
     </div>
   </section>
 </main>
 
 <div id="site-footer"></div>
 
-<script src="assets/js/config.js?v=9a2"></script>
-<script src="assets/js/demo-data.js?v=9a2"></script>
-<script src="assets/js/store.js?v=9a2"></script>
-<script src="assets/js/site.js?v=9a2"></script>
-<script src="assets/js/products.js?v=9a2"></script>
+<script src="assets/js/config.js?v=9b1"></script>
+<script src="assets/js/demo-data.js?v=9b1"></script>
+<script src="assets/js/store.js?v=9b1"></script>
+<script src="assets/js/site.js?v=9b1"></script>
+<script src="assets/js/products.js?v=9b1"></script>
 <script>
 (function () {
   var VZ = window.VZ, esc = VZ.esc;
@@ -116,11 +119,13 @@
       if (f.slug !== 'purim') {
         document.getElementById('hero-kicker').textContent = f.name;
         document.getElementById('hero-title').textContent = f.tagline || f.name;
-        if (f.description) document.getElementById('hero-lede').textContent = f.description;
-        var cta = document.getElementById('hero-cta');
-        cta.href = 'shop.html?season=' + encodeURIComponent(f.slug); cta.textContent = 'See ' + f.name;
+        document.getElementById('hero-cta').href = 'shop.html?season=' + encodeURIComponent(f.slug);
       }
     }
+    document.querySelectorAll('[data-prod]').forEach(function (a) {
+      var match = cat.products.filter(function (x) { return x.name === a.dataset.prod; })[0];
+      a.href = match ? 'product.html?id=' + encodeURIComponent(match.id) : 'shop.html';
+    });
     document.getElementById('season-rows').innerHTML = cat.seasons.filter(function (s) { return s !== f; }).map(function (s) {
       var status = s.orderable ? (VZ.ORDERING ? 'Taking orders' : 'Order by phone') : (s.closed ? 'Closed for this year' : 'Back next season');
       return '<a class="season-row" href="shop.html?season=' + encodeURIComponent(s.slug) + '">' +

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Vendorz</title>
+<meta name="description" content="Personalize custom stickers and ribbon from The Vendorz. Pick a design, add your name or logo, and see a preview.">
+<meta name="theme-color" content="#E9DDBB">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23E8402A'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial Black' fill='%23FFC931'>V</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=9b1">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+
+<main class="pdp">
+  <div class="wrap">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"><a href="shop.html">Shop</a></nav>
+    <div class="pdp-grid" id="pdp" hidden>
+      <div class="pdp-gallery">
+        <div class="pdp-thumbs" id="thumbs" role="tablist" aria-label="Pictures"></div>
+        <div class="pdp-stage" id="stage" aria-live="polite"></div>
+      </div>
+
+      <form class="pdp-panel" id="panel" novalidate>
+        <p class="kicker" id="p-season"></p>
+        <h1 id="p-name"></h1>
+        <p class="pdp-price" id="p-price"></p>
+        <p class="pdp-sub" id="p-desc"></p>
+
+        <section class="pdp-step" id="step-design" hidden>
+          <h2>1. Design</h2>
+          <div class="pdp-modes" id="modes" role="radiogroup" aria-label="How do you want to design it?"></div>
+          <div id="design-body"></div>
+        </section>
+
+        <section class="pdp-step" id="step-options" hidden>
+          <h2 id="options-title">2. Options</h2>
+          <div id="options"></div>
+        </section>
+
+        <section class="pdp-step" id="step-qty">
+          <h2 id="qty-title">3. Quantity</h2>
+          <div id="qty-body"></div>
+        </section>
+
+        <div class="pdp-buy" id="buy"></div>
+
+        <details class="pdp-details">
+          <summary>Details</summary>
+          <ul class="contents" id="p-contents"></ul>
+          <p class="small muted" id="p-proof"></p>
+        </details>
+      </form>
+    </div>
+    <p id="notfound" class="notice" hidden>That product isn't available. <a href="shop.html">Back to the shop</a>.</p>
+
+    <section class="sec" id="more" hidden>
+      <h2 class="h2">You might also need</h2>
+      <div class="products" id="more-products"></div>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/config.js?v=9b1"></script>
+<script src="assets/js/demo-data.js?v=9b1"></script>
+<script src="assets/js/store.js?v=9b1"></script>
+<script src="assets/js/site.js?v=9b1"></script>
+<script src="assets/js/products.js?v=9b1"></script>
+<script src="assets/js/product-page.js?v=9b1"></script>
+</body>
+</html>
