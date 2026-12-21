@@ -13,7 +13,12 @@ create table if not exists public.admins (
   email text primary key
 );
 
-create or replace function public.is_admin()
+-- The real check lives in a private schema (not reachable through the API); public.is_admin() just asks it.
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+create or replace function private.is_admin()
 returns boolean
 language sql stable security definer set search_path = public
 as $$
@@ -22,6 +27,13 @@ as $$
     where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 $$;
+revoke all on function private.is_admin() from public;
+grant execute on function private.is_admin() to anon, authenticated;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security invoker set search_path = public
+as $$ select private.is_admin(); $$;
 
 -- ─────────────────────────────────────────────────────────────
 -- Settings (one row): delivery pricing and site-wide text
@@ -151,7 +163,7 @@ create table if not exists public.order_items (
 );
 create index if not exists order_items_order on public.order_items (order_id);
 
-create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
+create or replace function public.touch_updated_at() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end $$;
 drop trigger if exists orders_touch on public.orders;
 create trigger orders_touch before update on public.orders for each row execute function public.touch_updated_at();
@@ -164,6 +176,16 @@ create trigger settings_touch before update on public.settings for each row exec
 --   Admins: everything.
 --   Orders are written only by the server functions (service role), never by the browser.
 -- ─────────────────────────────────────────────────────────────
+-- Table access (newer Supabase projects grant nothing by default). Row level security below decides which rows.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.settings, public.seasons, public.products to anon;
+grant select on public.settings, public.seasons, public.products, public.admins, public.orders, public.order_items to authenticated;
+grant update on public.settings to authenticated;
+grant insert, update, delete on public.seasons, public.products to authenticated;
+grant insert, update, delete on public.orders, public.order_items to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on sequence public.order_number_seq to service_role, authenticated;
+
 alter table public.admins      enable row level security;
 alter table public.settings    enable row level security;
 alter table public.seasons     enable row level security;
