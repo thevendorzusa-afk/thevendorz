@@ -12,7 +12,7 @@ Until step 5 is done, the site runs in **preview mode** with sample products. No
 ## 1. Create the database (Supabase, ~10 min)
 
 1. Sign up at supabase.com and create a project (any name, e.g. `thevendorz`). Save the database password somewhere safe.
-2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
+2. Open **SQL Editor → New query**, paste all of `supabase/setup-all.sql` (tables, starting catalog, and thevendorzusa@gmail.com as admin), and click **Run**. Then skip to step 5.
 3. New query again: paste all of `supabase/seed.sql`, **Run**. This loads the starting catalog. **All prices are placeholders.**
 4. New query again: add yourself as an admin (use the email you'll sign in with):
    ```sql

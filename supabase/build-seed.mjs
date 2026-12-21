@@ -24,7 +24,7 @@ with s as (
 )
 insert into public.products (season_id,name,subtitle,description,contents,unit,pricing,price_cents,min_qty,deal,unit_note,price_visible,packs,option_groups,design_modes,text_label,text_max,templates,requires_proof,badge,image_url,sort)
 select s.id, p.* from s, (values
-${s.products.map(p => `  (${q(p.name)},${q(p.subtitle)},${q(p.description)},${arr(p.contents)},${q(p.unit || 'bag')},${q(p.pricing || 'per_unit')},${p.price_cents || 0},${p.min_qty || 1},${p.deal ? q(JSON.stringify(p.deal)) + '::jsonb' : 'null'},${q(p.unit_note || '')},${!!p.price_visible},${j(p.packs)},${j(p.option_groups)},${arr(p.design_modes || [])},${q(p.text_label || 'Your text')},${p.text_max || 60},${j(p.templates)},${!!p.requires_proof},${q(p.badge)},${q(p.image_url)},${p.sort})`).join(',\n')}
+${s.products.map(p => `  (${q(p.name)},${q(p.subtitle)},${q(p.description)},${arr(p.contents)},${q(p.unit || 'bag')},${q(p.pricing || 'per_unit')},${p.price_cents || 0},${p.min_qty || 1},${p.deal ? q(JSON.stringify(p.deal)) + '::jsonb' : 'null::jsonb'},${q(p.unit_note || '')},${!!p.price_visible},${j(p.packs)},${j(p.option_groups)},${arr(p.design_modes || [])},${q(p.text_label || 'Your text')},${p.text_max || 60},${j(p.templates)},${!!p.requires_proof},${q(p.badge)},${q(p.image_url)},${p.sort})`).join(',\n')}
 ) as p(name,subtitle,description,contents,unit,pricing,price_cents,min_qty,deal,unit_note,price_visible,packs,option_groups,design_modes,text_label,text_max,templates,requires_proof,badge,image_url,sort);
 `;
 }
